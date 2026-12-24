@@ -52,6 +52,34 @@ object IronSetTextStyles {
     lineHeight = 16.sp,
     fontFeatureSettings = "tnum",
   )
+
+  /** Uppercase tracked section label — pair with inkSecondary/inkMuted. */
+  val Eyebrow = TextStyle(
+    fontFamily = GeistFontFamily,
+    fontWeight = FontWeight.SemiBold,
+    fontSize = 11.sp,
+    lineHeight = 14.sp,
+    letterSpacing = 1.4.sp,
+  )
+
+  /** Large tabular numerals for set-logging inputs, readable at arm's length. */
+  val TabularInputLarge = TextStyle(
+    fontFamily = JetBrainsMonoFontFamily,
+    fontWeight = FontWeight.Bold,
+    fontSize = 16.sp,
+    lineHeight = 20.sp,
+    fontFeatureSettings = "tnum",
+  )
+
+  /** Hero metric readout (sets, volume, streak) under an Eyebrow label. */
+  val MetricValue = TextStyle(
+    fontFamily = JetBrainsMonoFontFamily,
+    fontWeight = FontWeight.Bold,
+    fontSize = 32.sp,
+    lineHeight = 36.sp,
+    letterSpacing = (-0.5).sp,
+    fontFeatureSettings = "tnum",
+  )
 }
 
 val IronSetTypography = Typography(

@@ -296,6 +296,11 @@ fun DayDeckContent(
   val colors = IronSetThemeTokens.colors
   val scope = rememberCoroutineScope()
   val haptic = LocalHapticFeedback.current
+  val todayChipInteractionSource = remember { MutableInteractionSource() }
+  val programsInteractionSource = remember { MutableInteractionSource() }
+  val progressInteractionSource = remember { MutableInteractionSource() }
+  val profileInteractionSource = remember { MutableInteractionSource() }
+  val sampleSplitInteractionSource = remember { MutableInteractionSource() }
   var optionsTarget by remember { mutableStateOf<Triple<LocalDate, DayWithExercises, Boolean>?>(null) }
   var optionsIsSkipped by remember { mutableStateOf(false) }
   var showProfileSheet by remember { mutableStateOf(false) }
@@ -381,7 +386,7 @@ fun DayDeckContent(
         Row(
           modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 6.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 8.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
           Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
@@ -391,7 +396,11 @@ fun DayDeckContent(
             ) {
               Text(
                 text = "IronSet",
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.headlineMedium.copy(
+                  fontWeight = FontWeight.Bold,
+                  fontSize = 22.sp,
+                  letterSpacing = (-0.5).sp,
+                ),
                 color = colors.inkPrimary,
               )
               if (uiState.isDeloadWeek) {
@@ -430,9 +439,11 @@ fun DayDeckContent(
             ) {
               Row(
                 modifier = Modifier
-                  .height(36.dp)
+                  .height(40.dp)
+                  .pressScale(todayChipInteractionSource, pressedScale = 0.94f)
                   .spatialGlassPill(shape = CircleShape)
-                  .clickable {
+                  .clickable(interactionSource = todayChipInteractionSource, indication = null) {
+                    haptic.tick()
                     onJumpToToday()
                     scope.launch {
                       if (uiState.days.isNotEmpty()) {
@@ -440,7 +451,7 @@ fun DayDeckContent(
                       }
                     }
                   }
-                  .padding(horizontal = 10.dp),
+                  .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
               ) {
@@ -461,33 +472,39 @@ fun DayDeckContent(
             // Programs button beside Profile
             Box(
               modifier = Modifier
-                .size(36.dp)
+                .size(40.dp)
+                .pressScale(programsInteractionSource, pressedScale = 0.9f)
                 .spatialGlassPill(shape = CircleShape)
-                .clickable { showProgramsSheet = true },
+                .clickable(interactionSource = programsInteractionSource, indication = null) {
+                  showProgramsSheet = true
+                },
               contentAlignment = Alignment.Center,
             ) {
               Icon(
                 imageVector = IronIcons.Layers,
                 contentDescription = "Programs & splits",
-                tint = colors.inkPrimary,
-                modifier = Modifier.size(16.dp),
+                tint = colors.inkSecondary,
+                modifier = Modifier.size(17.dp),
               )
             }
 
             // Progress button beside Profile (with tiny Nothing Red streak dot when active)
-            Box(modifier = Modifier.size(36.dp)) {
+            Box(modifier = Modifier.size(40.dp)) {
               Box(
                 modifier = Modifier
                   .fillMaxSize()
+                  .pressScale(progressInteractionSource, pressedScale = 0.9f)
                   .spatialGlassPill(shape = CircleShape)
-                  .clickable { onOpenProgress() },
+                  .clickable(interactionSource = progressInteractionSource, indication = null) {
+                    onOpenProgress()
+                  },
                 contentAlignment = Alignment.Center,
               ) {
                 Icon(
                   imageVector = IronIcons.Chart,
                   contentDescription = "Progress & habits",
-                  tint = colors.inkPrimary,
-                  modifier = Modifier.size(16.dp),
+                  tint = colors.inkSecondary,
+                  modifier = Modifier.size(17.dp),
                 )
               }
               if (uiState.currentStreakDays > 0) {
@@ -505,12 +522,15 @@ fun DayDeckContent(
             }
 
             // Profile Avatar with signature Nothing Red sync dot
-            Box(modifier = Modifier.size(36.dp)) {
+            Box(modifier = Modifier.size(40.dp)) {
               Box(
                 modifier = Modifier
                   .fillMaxSize()
+                  .pressScale(profileInteractionSource, pressedScale = 0.9f)
                   .spatialGlassPill(shape = CircleShape)
-                  .clickable { showProfileSheet = true },
+                  .clickable(interactionSource = profileInteractionSource, indication = null) {
+                    showProfileSheet = true
+                  },
                 contentAlignment = Alignment.Center,
               ) {
                 val initial = (uiState.user?.displayName?.firstOrNull() ?: uiState.user?.email?.firstOrNull() ?: 'M').uppercaseChar()
@@ -680,16 +700,35 @@ fun DayDeckContent(
           verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
           if (!uiState.hasAnyExercisesInWeek && uiState.days.isNotEmpty() && uiState.calendarMode == DeckCalendarMode.DAY) {
-            Box(
-              modifier = Modifier
-                .spatialGlassPill(shape = CircleShape)
-                .clickable { onLoadSampleSplit() }
-                .padding(horizontal = 16.dp, vertical = 9.dp),
+            // Empty program: one obvious primary action instead of a quiet pill
+            Column(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalAlignment = Alignment.CenterHorizontally,
+              verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+              Box(
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .height(54.dp)
+                  .pressScale(sampleSplitInteractionSource, pressedScale = 0.98f)
+                  .clip(CircleShape)
+                  .background(colors.success)
+                  .clickable(interactionSource = sampleSplitInteractionSource, indication = null) {
+                    onLoadSampleSplit()
+                  },
+                contentAlignment = Alignment.Center,
+              ) {
+                Text(
+                  text = "Load sample Push / Pull / Legs split",
+                  style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                  color = colors.onSuccess,
+                )
+              }
               Text(
-                text = "Load sample Push / Pull / Legs split",
-                style = MaterialTheme.typography.labelMedium,
-                color = colors.inkPrimary,
+                text = "No program loaded yet — start from a proven split, then make it yours",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.inkMuted,
+                textAlign = TextAlign.Center,
               )
             }
           }
@@ -714,7 +753,7 @@ fun DayDeckContent(
                   modifier = Modifier
                     .spatialGlassPill(shape = CircleShape)
                     .clickable { onPreviousWeek() }
-                    .padding(horizontal = 13.dp, vertical = 7.dp),
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
                   verticalAlignment = Alignment.CenterVertically,
                   horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
@@ -737,7 +776,7 @@ fun DayDeckContent(
                   modifier = Modifier
                     .spatialGlassPill(shape = CircleShape)
                     .clickable { onNextWeek() }
-                    .padding(horizontal = 13.dp, vertical = 7.dp),
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
                   verticalAlignment = Alignment.CenterVertically,
                   horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
@@ -766,7 +805,7 @@ fun DayDeckContent(
               modifier = Modifier
                 .fillMaxWidth()
                 .spatialGlassPill(shape = CircleShape)
-                .padding(horizontal = 8.dp, vertical = 5.dp),
+                .padding(horizontal = 8.dp, vertical = 6.dp),
               horizontalArrangement = Arrangement.spacedBy(4.dp),
               verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -817,14 +856,14 @@ fun DayDeckContent(
                       if (!isSelected) haptic.tick()
                       scope.launch { pagerState.animateScrollToPage(idx) }
                     }
-                    .padding(vertical = 4.dp),
+                    .padding(vertical = 6.dp),
                   horizontalAlignment = Alignment.CenterHorizontally,
-                  verticalArrangement = Arrangement.spacedBy(3.dp),
+                  verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                   Text(
                     text = letter,
                     style = MaterialTheme.typography.labelSmall.copy(
-                      fontSize = 10.sp,
+                      fontSize = 11.sp,
                       fontWeight = if (isSelected || isTodayCell) FontWeight.Bold else FontWeight.Medium,
                     ),
                     color = letterColor,
@@ -832,7 +871,7 @@ fun DayDeckContent(
                   Text(
                     text = stripDate.dayOfMonth.toString(),
                     style = IronSetTextStyles.TabularSmall.copy(
-                      fontSize = 11.sp,
+                      fontSize = 13.sp,
                       fontWeight = if (isSelected || isTodayCell) FontWeight.Bold else FontWeight.Normal,
                     ),
                     color = dateColor,
@@ -840,14 +879,14 @@ fun DayDeckContent(
                   // Signature Nothing OS dot-matrix week indicator: White/Black for done, Red halo dot ONLY for active day
                   Box(
                     modifier = Modifier
-                      .size(12.dp)
+                      .size(14.dp)
                       .clip(CircleShape)
                       .background(haloColor),
                     contentAlignment = Alignment.Center,
                   ) {
                     Box(
                       modifier = Modifier
-                        .size(5.dp)
+                        .size(6.dp)
                         .graphicsLayer {
                           scaleX = dotScaleState.value
                           scaleY = dotScaleState.value
@@ -980,7 +1019,7 @@ private fun DaySquareCard(
       .pressScale(cardInteractionSource, pressedScale = 0.98f)
       .spatialGlassCard(shape = RoundedCornerShape(32.dp))
       .clickable(interactionSource = cardInteractionSource, indication = null) { onOpen() }
-      .padding(horizontal = 20.dp, vertical = 20.dp),
+      .padding(horizontal = 24.dp, vertical = 24.dp),
     verticalArrangement = Arrangement.SpaceBetween,
   ) {
     // Card Top Row: Nothing-Red Glowing "Today" Frosted Pill + Status + Frosted Options Button
@@ -1046,7 +1085,7 @@ private fun DaySquareCard(
 
       Box(
         modifier = Modifier
-          .size(34.dp)
+          .size(40.dp)
           .pressScale(optionsInteractionSource, pressedScale = 0.9f)
           .spatialGlassPill(shape = CircleShape)
           .clickable(interactionSource = optionsInteractionSource, indication = null) { onOpenOptions() },
@@ -1056,27 +1095,32 @@ private fun DaySquareCard(
           imageVector = IronIcons.MoreVert,
           contentDescription = "Configure $displayDayName",
           tint = colors.inkSecondary,
-          modifier = Modifier.size(17.dp),
+          modifier = Modifier.size(18.dp),
         )
       }
     }
 
     // Date + Day Title (crisp tabular date paired with bold Day Name, faithful to Nothing OS restraint)
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
       Text(
         text = formattedDate,
         style = IronSetTextStyles.TabularSmall.copy(
           fontSize = 12.sp,
           fontWeight = FontWeight.SemiBold,
-          letterSpacing = 1.2.sp,
+          letterSpacing = 1.4.sp,
         ),
         color = if (isToday) colors.success else colors.inkSecondary,
         maxLines = 1,
       )
       Text(
         text = displayDayName,
-        style = IronSetTextStyles.DayCardTitle.copy(fontSize = 36.sp, lineHeight = 40.sp),
-        color = colors.inkPrimary,
+        style = IronSetTextStyles.DayCardTitle.copy(
+          fontSize = 44.sp,
+          lineHeight = 46.sp,
+          letterSpacing = (-1.6).sp,
+        ),
+        // Rest days recede; training days carry full ink so the week reads at a glance
+        color = if (isEffectiveRest && !isToday) colors.inkSecondary else colors.inkPrimary,
         maxLines = 1,
       )
       Text(
@@ -1087,7 +1131,7 @@ private fun DaySquareCard(
           total > 0 -> "$total exercises scheduled"
           else -> "Tap to add workouts"
         },
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.bodyLarge,
         color = colors.inkSecondary,
         maxLines = 2,
       )
@@ -1120,14 +1164,14 @@ private fun DaySquareCard(
                 color = if (isNextActive) colors.borderStrong else colors.borderSubtle,
                 shape = pillShape,
               )
-              .padding(horizontal = 12.dp, vertical = 10.dp),
+              .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
           ) {
             if (exDone) {
               Box(
                 modifier = Modifier
-                  .size(20.dp)
+                  .size(22.dp)
                   .clip(CircleShape)
                   .background(colors.successSoft)
                   .border(1.dp, colors.success.copy(alpha = 0.55f), CircleShape),
@@ -1137,13 +1181,13 @@ private fun DaySquareCard(
                   imageVector = IronIcons.Check,
                   contentDescription = null,
                   tint = colors.success,
-                  modifier = Modifier.size(11.dp),
+                  modifier = Modifier.size(12.dp),
                 )
               }
             } else {
               Box(
                 modifier = Modifier
-                  .size(20.dp)
+                  .size(22.dp)
                   .border(
                     width = 1.4.dp,
                     color = if (colors.isDark) Color(0x75FFFFFF) else colors.borderStrong,
@@ -1154,7 +1198,7 @@ private fun DaySquareCard(
 
             Text(
               text = item.exercise.name,
-              style = MaterialTheme.typography.bodySmall.copy(
+              style = MaterialTheme.typography.bodyMedium.copy(
                 fontWeight = if (isNextActive) FontWeight.SemiBold else FontWeight.Normal,
                 textDecoration = if (exDone) TextDecoration.LineThrough else TextDecoration.None,
               ),
@@ -1167,7 +1211,7 @@ private fun DaySquareCard(
             Text(
               text = "${item.workingSets.size.coerceAtLeast(item.exercise.targetSets)}×",
               style = IronSetTextStyles.TabularSmall.copy(
-                fontSize = 12.sp,
+                fontSize = 13.sp,
                 fontWeight = if (exDone || isNextActive) FontWeight.SemiBold else FontWeight.Medium,
               ),
               color = if (exDone) colors.success else colors.inkPrimary,
@@ -1189,21 +1233,21 @@ private fun DaySquareCard(
         modifier = Modifier
           .fillMaxWidth()
           .spatialGlassPill(shape = RoundedCornerShape(16.dp))
-          .padding(horizontal = 14.dp, vertical = 12.dp),
+          .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
       ) {
-        Icon(IronIcons.MoonRest, contentDescription = null, tint = colors.success, modifier = Modifier.size(16.dp))
+        Icon(IronIcons.MoonRest, contentDescription = null, tint = colors.success, modifier = Modifier.size(17.dp))
         Text(
           text = "Sleep · Protein · 10k steps",
-          style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+          style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
           color = colors.inkPrimary,
         )
       }
     }
 
     // Card Footer: Hairline Glass Divider + Progress % + Luminous Nothing-Red Bar + High-Contrast "Open ->" Pill
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
       Box(
         modifier = Modifier
           .fillMaxWidth()
@@ -1215,16 +1259,20 @@ private fun DaySquareCard(
         Row(
           modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically,
+          verticalAlignment = Alignment.Bottom,
         ) {
           Text(
             text = if (isDayDone) "All $total exercises done" else "$done of $total exercises done",
             style = MaterialTheme.typography.labelMedium,
             color = colors.inkSecondary,
+            modifier = Modifier.padding(bottom = 3.dp),
           )
           Text(
             text = "${(progress * 100).toInt()}%",
-            style = IronSetTextStyles.TabularSmall.copy(fontWeight = FontWeight.Bold),
+            style = IronSetTextStyles.TabularTimer.copy(
+              fontSize = 22.sp,
+              fontWeight = FontWeight.Bold,
+            ),
             color = colors.success,
           )
         }
@@ -1242,7 +1290,7 @@ private fun DaySquareCard(
             Box(
               modifier = Modifier
                 .weight(1f)
-                .height(5.dp)
+                .height(6.dp)
                 .clip(CircleShape)
                 .background(
                   when {
@@ -1276,20 +1324,20 @@ private fun DaySquareCard(
           modifier = Modifier
             .clip(CircleShape)
             .background(colors.primary)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 20.dp, vertical = 12.dp),
           verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(5.dp),
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
           Text(
-            text = "Open",
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+            text = if (!isEffectiveRest && total == 0) "Add exercises" else "Open",
+            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
             color = colors.onPrimary,
           )
           Icon(
             imageVector = IronIcons.ChevronRight,
             contentDescription = null,
             tint = colors.onPrimary,
-            modifier = Modifier.size(14.dp),
+            modifier = Modifier.size(15.dp),
           )
         }
       }
@@ -1471,6 +1519,12 @@ fun DayExercisesContent(
     animationSpec = IronMotion.smoothSpring(),
     label = "exScreenProg",
   )
+  // First incomplete lift = the current exercise; its card gets the luminous border
+  val firstIncompleteIndex = if (isEffectiveRest) {
+    -1
+  } else {
+    localExercises.indexOfFirst { !it.exercise.isCompleted }
+  }
 
   val listState = rememberLazyListState()
 
@@ -1493,25 +1547,29 @@ fun DayExercisesContent(
           modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(start = 12.dp, end = 16.dp, top = 10.dp, bottom = 12.dp),
+            .padding(start = 10.dp, end = 16.dp, top = 10.dp, bottom = 14.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
           Box(
             modifier = Modifier
-              .size(40.dp)
+              .size(44.dp)
               .clip(CircleShape)
               .clickable { onNavigateBack() },
             contentAlignment = Alignment.Center,
           ) {
-            Icon(IronIcons.ArrowBack, contentDescription = "Back to days", tint = colors.inkPrimary, modifier = Modifier.size(20.dp))
+            Icon(IronIcons.ArrowBack, contentDescription = "Back to days", tint = colors.inkPrimary, modifier = Modifier.size(21.dp))
           }
 
-          Spacer(modifier = Modifier.width(6.dp))
+          Spacer(modifier = Modifier.width(4.dp))
 
           Column(modifier = Modifier.weight(1f)) {
             Text(
               text = "$calendarDayName, $activeDateFormatted",
-              style = MaterialTheme.typography.titleLarge,
+              style = MaterialTheme.typography.headlineMedium.copy(
+                fontWeight = FontWeight.Bold,
+                fontSize = 21.sp,
+                letterSpacing = (-0.4).sp,
+              ),
               color = colors.inkPrimary,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
@@ -1534,55 +1592,56 @@ fun DayExercisesContent(
 
           Box(
             modifier = Modifier
-              .size(38.dp)
+              .size(44.dp)
               .clip(CircleShape)
               .clickable { showDayOptions = true },
             contentAlignment = Alignment.Center,
           ) {
-            Icon(IronIcons.MoreVert, contentDescription = "Day options", tint = colors.inkSecondary, modifier = Modifier.size(19.dp))
+            Icon(IronIcons.MoreVert, contentDescription = "Day options", tint = colors.inkSecondary, modifier = Modifier.size(20.dp))
           }
 
           if (!isEffectiveRest) {
-            Spacer(modifier = Modifier.width(4.dp))
+            Spacer(modifier = Modifier.width(2.dp))
             Box(
               modifier = Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .size(44.dp)
+                .clip(RoundedCornerShape(12.dp))
                 .background(colors.surfaceCard)
-                .border(1.dp, colors.borderSubtle, RoundedCornerShape(10.dp))
+                .border(1.dp, colors.borderSubtle, RoundedCornerShape(12.dp))
                 .clickable { showLibrarySheet = true },
               contentAlignment = Alignment.Center,
             ) {
-              Icon(IronIcons.BookOpen, contentDescription = "Exercise library", tint = colors.inkPrimary, modifier = Modifier.size(16.dp))
+              Icon(IronIcons.BookOpen, contentDescription = "Exercise library", tint = colors.inkPrimary, modifier = Modifier.size(17.dp))
             }
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(8.dp))
             Row(
               modifier = Modifier
-                .clip(RoundedCornerShape(10.dp))
+                .height(44.dp)
+                .clip(RoundedCornerShape(12.dp))
                 .background(colors.primary)
                 .clickable { onAddExercise(day.id, displayDayLabel, activeDateIso) }
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 14.dp),
               verticalAlignment = Alignment.CenterVertically,
               horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-              Icon(IronIcons.Plus, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(14.dp))
-              Text("Add", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), color = colors.onPrimary)
+              Icon(IronIcons.Plus, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(15.dp))
+              Text("Add", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = colors.onPrimary)
             }
           }
         }
 
-        // Thin 2dp edge progress line
+        // Thin 3dp edge progress line
         Box(
           modifier = Modifier
             .fillMaxWidth()
-            .height(2.dp)
+            .height(3.dp)
             .background(colors.surfaceElevated),
         ) {
           if (!isEffectiveRest && totalExercises > 0) {
             Box(
               modifier = Modifier
                 .fillMaxWidth(dayProgress)
-                .height(2.dp)
+                .height(3.dp)
                 .background(if (isActiveDateCompleted) colors.success else colors.primary),
             )
           }
@@ -1597,10 +1656,10 @@ fun DayExercisesContent(
           contentPadding = PaddingValues(
             start = 16.dp,
             end = 16.dp,
-            top = 14.dp,
+            top = 16.dp,
             bottom = 104.dp,
           ),
-          verticalArrangement = Arrangement.spacedBy(10.dp),
+          verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
           // Live Workout Session Strip (isolated StateFlow so 1s clock ticks never recompose exercise rows!)
           if (!isEffectiveRest && localExercises.isNotEmpty()) {
@@ -1674,23 +1733,23 @@ fun DayExercisesContent(
               Row(
                 modifier = Modifier
                   .fillMaxWidth()
-                  .clip(RoundedCornerShape(16.dp))
+                  .clip(RoundedCornerShape(20.dp))
                   .background(colors.successSoft)
-                  .padding(16.dp),
+                  .padding(18.dp),
                 verticalAlignment = Alignment.CenterVertically,
               ) {
                 Box(
                   modifier = Modifier
-                    .size(30.dp)
+                    .size(36.dp)
                     .clip(CircleShape)
                     .background(colors.success),
                   contentAlignment = Alignment.Center,
                 ) {
-                  Icon(IronIcons.Check, contentDescription = null, tint = colors.onSuccess, modifier = Modifier.size(16.dp))
+                  Icon(IronIcons.Check, contentDescription = null, tint = colors.onSuccess, modifier = Modifier.size(18.dp))
                 }
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                  Text("$calendarDayName complete", style = MaterialTheme.typography.titleMedium, color = colors.inkPrimary)
+                  Text("$calendarDayName complete", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = colors.inkPrimary)
                   val vol = if (selectedDay.totalVolumeKg > 0.0) {
                     " · ${WorkoutLogic.formatWeightWithUnit(selectedDay.totalVolumeKg, uiState.weightUnit)}"
                   } else ""
@@ -1698,14 +1757,14 @@ fun DayExercisesContent(
                 }
                 Box(
                   modifier = Modifier
-                    .clip(RoundedCornerShape(9.dp))
+                    .clip(RoundedCornerShape(10.dp))
                     .background(colors.surfaceCard)
                     .clickable { onResetDay(day.id) }
-                    .padding(horizontal = 11.dp, vertical = 7.dp),
+                    .padding(horizontal = 13.dp, vertical = 10.dp),
                 ) {
                   Text(
                     text = if (activeScope == CalendarDateScope.CURRENT_WEEK) "Reset week" else "Clear checks",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = colors.inkPrimary,
                   )
                 }
@@ -1720,17 +1779,25 @@ fun DayExercisesContent(
                   modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 40.dp)
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(24.dp))
                     .background(colors.surfaceCard)
-                    .border(1.dp, colors.borderSubtle, RoundedCornerShape(20.dp))
+                    .border(1.dp, colors.borderSubtle, RoundedCornerShape(24.dp))
                     .padding(28.dp),
                   horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                  Icon(IronIcons.MoonRest, contentDescription = null, tint = colors.inkSecondary, modifier = Modifier.size(30.dp))
-                  Spacer(modifier = Modifier.height(14.dp))
+                  Box(
+                    modifier = Modifier
+                      .size(60.dp)
+                      .clip(CircleShape)
+                      .background(colors.successSoft),
+                    contentAlignment = Alignment.Center,
+                  ) {
+                    Icon(IronIcons.MoonRest, contentDescription = null, tint = colors.success, modifier = Modifier.size(28.dp))
+                  }
+                  Spacer(modifier = Modifier.height(16.dp))
                   Text(
                     text = if (isSkippedRest) "Skipped · Rest day" else "Active recovery",
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                     color = colors.inkPrimary,
                   )
                   Spacer(modifier = Modifier.height(8.dp))
@@ -1744,22 +1811,22 @@ fun DayExercisesContent(
                     color = colors.inkSecondary,
                     textAlign = TextAlign.Center,
                   )
-                  Spacer(modifier = Modifier.height(22.dp))
+                  Spacer(modifier = Modifier.height(24.dp))
                   Row(
                     modifier = Modifier
                       .fillMaxWidth()
-                      .height(48.dp)
-                      .clip(RoundedCornerShape(13.dp))
+                      .height(52.dp)
+                      .clip(RoundedCornerShape(16.dp))
                       .background(colors.primary)
                       .clickable { onMakeRestDayWorkout(activeDate) },
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center,
                   ) {
-                    Icon(IronIcons.Dumbbell, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(16.dp))
+                    Icon(IronIcons.Dumbbell, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(17.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                       text = if (isSkippedRest) "Undo skip & train today" else "Make this a workout day",
-                      style = MaterialTheme.typography.labelLarge,
+                      style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                       color = colors.onPrimary,
                     )
                   }
@@ -1779,33 +1846,41 @@ fun DayExercisesContent(
                   modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 40.dp)
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(24.dp))
                     .background(colors.surfaceCard)
-                    .border(1.dp, colors.borderSubtle, RoundedCornerShape(20.dp))
+                    .border(1.dp, colors.borderSubtle, RoundedCornerShape(24.dp))
                     .padding(28.dp),
                   horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                  Icon(IronIcons.Dumbbell, contentDescription = null, tint = colors.inkSecondary, modifier = Modifier.size(30.dp))
-                  Spacer(modifier = Modifier.height(14.dp))
-                  Text("No exercises for $calendarDayName", style = MaterialTheme.typography.titleLarge, color = colors.inkPrimary, textAlign = TextAlign.Center)
-                  Spacer(modifier = Modifier.height(6.dp))
+                  Box(
+                    modifier = Modifier
+                      .size(60.dp)
+                      .clip(CircleShape)
+                      .background(colors.successSoft),
+                    contentAlignment = Alignment.Center,
+                  ) {
+                    Icon(IronIcons.Dumbbell, contentDescription = null, tint = colors.success, modifier = Modifier.size(28.dp))
+                  }
+                  Spacer(modifier = Modifier.height(16.dp))
+                  Text("No exercises for $calendarDayName", style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold), color = colors.inkPrimary, textAlign = TextAlign.Center)
+                  Spacer(modifier = Modifier.height(8.dp))
                   Text(
                     text = "Add exercises with sets, reps, rest time, form photos, and tutorial links.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.inkSecondary,
                     textAlign = TextAlign.Center,
                   )
-                  Spacer(modifier = Modifier.height(22.dp))
+                  Spacer(modifier = Modifier.height(24.dp))
                   Box(
                     modifier = Modifier
                       .fillMaxWidth()
-                      .height(48.dp)
-                      .clip(RoundedCornerShape(13.dp))
+                      .height(52.dp)
+                      .clip(RoundedCornerShape(16.dp))
                       .background(colors.primary)
                       .clickable { onAddExercise(day.id, displayDayLabel, activeDateIso) },
                     contentAlignment = Alignment.Center,
                   ) {
-                    Text("Add first exercise", style = MaterialTheme.typography.labelLarge, color = colors.onPrimary)
+                    Text("Add first exercise", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = colors.onPrimary)
                   }
                 }
               }
@@ -1882,6 +1957,7 @@ fun DayExercisesContent(
                       onReorderExercises(day.id, localExercises.map { it.exercise.id })
                     }
                   },
+                  isCurrentExercise = index == firstIncompleteIndex,
                   modifier = Modifier
                     .animateItem()
                     .zIndex(if (isDragging) 10f else 0f)
@@ -1899,37 +1975,37 @@ fun DayExercisesContent(
                   modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 4.dp),
-                  horizontalArrangement = Arrangement.spacedBy(10.dp),
+                  horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                   Row(
                     modifier = Modifier
                       .weight(1f)
-                      .height(46.dp)
-                      .clip(RoundedCornerShape(14.dp))
+                      .height(52.dp)
+                      .clip(RoundedCornerShape(16.dp))
                       .background(colors.surfaceCard)
-                      .border(1.dp, colors.borderSubtle, RoundedCornerShape(14.dp))
+                      .border(1.dp, colors.borderSubtle, RoundedCornerShape(16.dp))
                       .clickable { showLibrarySheet = true },
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center,
                   ) {
-                    Icon(IronIcons.BookOpen, contentDescription = null, tint = colors.inkPrimary, modifier = Modifier.size(15.dp))
-                    Spacer(modifier = Modifier.width(7.dp))
-                    Text("Browse library", style = MaterialTheme.typography.labelMedium, color = colors.inkPrimary)
+                    Icon(IronIcons.BookOpen, contentDescription = null, tint = colors.inkPrimary, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Browse library", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold), color = colors.inkPrimary)
                   }
                   Row(
                     modifier = Modifier
                       .weight(1f)
-                      .height(46.dp)
-                      .clip(RoundedCornerShape(14.dp))
+                      .height(52.dp)
+                      .clip(RoundedCornerShape(16.dp))
                       .background(colors.surfaceCard)
-                      .border(1.dp, colors.borderSubtle, RoundedCornerShape(14.dp))
+                      .border(1.dp, colors.borderSubtle, RoundedCornerShape(16.dp))
                       .clickable { onAddExercise(day.id, displayDayLabel, activeDateIso) },
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center,
                   ) {
-                    Icon(IronIcons.Plus, contentDescription = null, tint = colors.inkPrimary, modifier = Modifier.size(15.dp))
+                    Icon(IronIcons.Plus, contentDescription = null, tint = colors.inkPrimary, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Custom", style = MaterialTheme.typography.labelMedium, color = colors.inkPrimary)
+                    Text("Custom", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold), color = colors.inkPrimary)
                   }
                 }
               }
@@ -1988,31 +2064,33 @@ private fun LiveWorkoutSessionBar(
   val session by liveSessionFlow.collectAsStateWithLifecycle()
 
   if (!session.isActive) {
+    val startInteractionSource = remember { MutableInteractionSource() }
     Row(
       modifier = Modifier
         .fillMaxWidth()
-        .clip(RoundedCornerShape(14.dp))
+        .pressScale(startInteractionSource, pressedScale = 0.98f)
+        .clip(RoundedCornerShape(18.dp))
         .background(colors.surfaceCard)
-        .border(1.dp, colors.borderSubtle, RoundedCornerShape(14.dp))
-        .clickable { onStart() }
-        .padding(horizontal = 14.dp, vertical = 11.dp),
+        .border(1.dp, colors.borderSubtle, RoundedCornerShape(18.dp))
+        .clickable(interactionSource = startInteractionSource, indication = null) { onStart() }
+        .padding(horizontal = 16.dp, vertical = 14.dp),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
       Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(9.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
       ) {
         Box(
           modifier = Modifier
-            .size(8.dp)
+            .size(9.dp)
             .clip(CircleShape)
             .background(colors.success),
         )
         Column {
           Text(
             text = "Start live workout",
-            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
             color = colors.inkPrimary,
           )
           Text(
@@ -2025,13 +2103,13 @@ private fun LiveWorkoutSessionBar(
       Box(
         modifier = Modifier
           .clip(CircleShape)
-          .background(colors.primary)
-          .padding(horizontal = 12.dp, vertical = 6.dp),
+          .background(colors.success)
+          .padding(horizontal = 16.dp, vertical = 9.dp),
       ) {
         Text(
           text = "Start",
-          style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-          color = colors.onPrimary,
+          style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+          color = colors.onSuccess,
         )
       }
     }
@@ -2039,23 +2117,23 @@ private fun LiveWorkoutSessionBar(
     Row(
       modifier = Modifier
         .fillMaxWidth()
-        .clip(RoundedCornerShape(14.dp))
+        .clip(RoundedCornerShape(18.dp))
         .background(colors.surfaceCard)
-        .border(1.dp, colors.success.copy(alpha = 0.55f), RoundedCornerShape(14.dp))
-        .padding(horizontal = 14.dp, vertical = 10.dp),
+        .border(1.dp, colors.success.copy(alpha = 0.55f), RoundedCornerShape(18.dp))
+        .padding(horizontal = 16.dp, vertical = 12.dp),
       verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(10.dp),
+      horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       Box(
         modifier = Modifier
-          .size(8.dp)
+          .size(9.dp)
           .clip(CircleShape)
           .background(if (session.isPaused) colors.inkMuted else colors.success),
       )
       Column(modifier = Modifier.weight(1f)) {
         Text(
           text = WorkoutSessionController.formatElapsed(session.elapsedSeconds),
-          style = IronSetTextStyles.TabularTimer.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold),
+          style = IronSetTextStyles.TabularTimer.copy(fontSize = 22.sp, fontWeight = FontWeight.Bold),
           color = colors.inkPrimary,
         )
         val prLabel = if (session.sessionPrs.isNotEmpty()) {
@@ -2070,7 +2148,7 @@ private fun LiveWorkoutSessionBar(
 
       Box(
         modifier = Modifier
-          .size(34.dp)
+          .size(42.dp)
           .clip(CircleShape)
           .background(colors.surfaceElevated)
           .clickable { onTogglePause() },
@@ -2080,7 +2158,7 @@ private fun LiveWorkoutSessionBar(
           imageVector = if (session.isPaused) IronIcons.Play else IronIcons.Pause,
           contentDescription = if (session.isPaused) "Resume session" else "Pause session",
           tint = colors.inkPrimary,
-          modifier = Modifier.size(14.dp),
+          modifier = Modifier.size(15.dp),
         )
       }
 
@@ -2089,11 +2167,11 @@ private fun LiveWorkoutSessionBar(
           .clip(CircleShape)
           .background(colors.success)
           .clickable { onFinish() }
-          .padding(horizontal = 13.dp, vertical = 7.dp),
+          .padding(horizontal = 18.dp, vertical = 12.dp),
       ) {
         Text(
           text = "Finish",
-          style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+          style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
           color = colors.onSuccess,
         )
       }
