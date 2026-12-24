@@ -560,7 +560,7 @@ private fun UnifiedWorkoutContent(
                 Icon(
                   imageVector = IronIcons.Calendar,
                   contentDescription = null,
-                  tint = colors.success,
+                  tint = colors.accent,
                   modifier = Modifier.size(16.dp),
                 )
                 Text(
@@ -595,13 +595,13 @@ private fun UnifiedWorkoutContent(
                   modifier = Modifier
                     .size(60.dp)
                     .clip(CircleShape)
-                    .background(colors.successSoft),
+                    .background(colors.accentSoft),
                   contentAlignment = Alignment.Center,
                 ) {
                   Icon(
                     imageVector = IronIcons.MoonRest,
                     contentDescription = null,
-                    tint = colors.success,
+                    tint = colors.accent,
                     modifier = Modifier.size(28.dp),
                   )
                 }
@@ -630,7 +630,7 @@ private fun UnifiedWorkoutContent(
                     .height(54.dp)
                     .pressScale(trainInteractionSource, pressedScale = 0.98f)
                     .clip(CircleShape)
-                    .background(colors.success)
+                    .background(colors.accent)
                     .clickable(interactionSource = trainInteractionSource, indication = null) {
                       onMakeRestDayWorkout(activeDate)
                     },
@@ -640,14 +640,14 @@ private fun UnifiedWorkoutContent(
                   Icon(
                     imageVector = IronIcons.Dumbbell,
                     contentDescription = null,
-                    tint = colors.onSuccess,
+                    tint = colors.onAccent,
                     modifier = Modifier.size(16.dp),
                   )
                   Spacer(modifier = Modifier.width(8.dp))
                   Text(
                     text = if (isSkippedRest) "Undo skip & train today" else "Make this a workout day",
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                    color = colors.onSuccess,
+                    color = colors.onAccent,
                   )
                 }
               }
@@ -671,13 +671,13 @@ private fun UnifiedWorkoutContent(
                   modifier = Modifier
                     .size(60.dp)
                     .clip(CircleShape)
-                    .background(colors.successSoft),
+                    .background(colors.accentSoft),
                   contentAlignment = Alignment.Center,
                 ) {
                   Icon(
                     imageVector = IronIcons.Dumbbell,
                     contentDescription = null,
-                    tint = colors.success,
+                    tint = colors.accent,
                     modifier = Modifier.size(28.dp),
                   )
                 }
@@ -702,7 +702,7 @@ private fun UnifiedWorkoutContent(
                     .height(54.dp)
                     .pressScale(addInteractionSource, pressedScale = 0.98f)
                     .clip(CircleShape)
-                    .background(colors.success)
+                    .background(colors.accent)
                     .clickable(interactionSource = addInteractionSource, indication = null) {
                       onAddExercise(day.id, displayDayLabel, activeDateIso)
                     },
@@ -711,7 +711,7 @@ private fun UnifiedWorkoutContent(
                   Text(
                     text = "Add Exercise",
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                    color = colors.onSuccess,
+                    color = colors.onAccent,
                   )
                 }
                 if (!uiState.hasAnyExercisesInWeek) {
@@ -842,7 +842,7 @@ private fun UnifiedWorkoutContent(
                 Icon(
                   imageVector = IronIcons.Plus,
                   contentDescription = null,
-                  tint = colors.success,
+                  tint = colors.accent,
                   modifier = Modifier.size(17.dp),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -956,13 +956,13 @@ private fun UnifiedWorkoutContent(
                 Box(
                   modifier = Modifier
                     .clip(CircleShape)
-                    .background(colors.successSoft)
+                    .background(colors.warningSoft)
                     .padding(horizontal = 8.dp, vertical = 2.dp),
                 ) {
                   Text(
                     text = "Deload",
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                    color = colors.success,
+                    color = colors.warning,
                   )
                 }
               }
@@ -987,7 +987,7 @@ private fun UnifiedWorkoutContent(
                 modifier = Modifier
                   .size(6.dp)
                   .clip(CircleShape)
-                  .background(colors.success),
+                  .background(colors.accent),
               )
               Text(
                 text = "Today",
@@ -1098,7 +1098,7 @@ private fun UnifiedWorkoutContent(
                 modifier = Modifier
                   .size(24.dp)
                   .clip(CircleShape)
-                  .background(if (isSelected) colors.success else Color.Transparent),
+                  .background(if (isSelected) colors.accent else Color.Transparent),
                 contentAlignment = Alignment.Center,
               ) {
                 Text(
@@ -1108,8 +1108,8 @@ private fun UnifiedWorkoutContent(
                     fontWeight = if (isSelected || isTodayCell) FontWeight.Bold else FontWeight.Medium,
                   ),
                   color = when {
-                    isSelected -> colors.onSuccess
-                    isTodayCell -> colors.success
+                    isSelected -> colors.onAccent
+                    isTodayCell -> colors.accent
                     else -> colors.inkSecondary
                   },
                 )
@@ -1327,7 +1327,7 @@ private fun UnifiedWorkoutContent(
           } else {
             "Replace with another movement from the library"
           },
-          tint = colors.success,
+          tint = colors.accent,
           onClick = {
             holdActionExercise = null
             replaceTargetExercise = target
@@ -1423,7 +1423,7 @@ private fun OptionAContinuousMorphDock(
   val pillRadius = lerp(26f, 0f, morphProgress).dp
   val shellShape = RoundedCornerShape(pillRadius)
   val borderColor = if (session.isActive) {
-    colors.success.copy(alpha = 0.7f * pillAlpha)
+    colors.accent.copy(alpha = 0.7f * pillAlpha)
   } else {
     colors.glassRimBright.copy(alpha = 0.55f * pillAlpha)
   }
@@ -1510,7 +1510,7 @@ private fun OptionAContinuousMorphDock(
           modifier = Modifier
             .size(40.dp)
             .clip(CircleShape)
-            .background(if (session.isActive) colors.success else colors.inkPrimary)
+            .background(if (session.isActive) colors.accent else colors.inkPrimary)
             .clickable {
               if (session.isActive) {
                 haptic.tick()
@@ -1524,7 +1524,7 @@ private fun OptionAContinuousMorphDock(
           Icon(
             imageVector = IronIcons.WorkoutRunner,
             contentDescription = if (session.isActive) "Active workout" else "Start workout",
-            tint = if (session.isActive) colors.onSuccess else colors.canvas,
+            tint = if (session.isActive) colors.onAccent else colors.canvas,
             modifier = Modifier.size(23.dp),
           )
         }
@@ -1587,7 +1587,7 @@ private fun OptionAContinuousMorphDock(
                   .size(44.dp)
                   .pressScale(finishInteractionSource, pressedScale = 0.9f)
                   .clip(CircleShape)
-                  .background(colors.success)
+                  .background(colors.accent)
                   .clickable(interactionSource = finishInteractionSource, indication = null) {
                     haptic.confirm()
                     onFinish()
@@ -1597,7 +1597,7 @@ private fun OptionAContinuousMorphDock(
                 Icon(
                   imageVector = IronIcons.Check,
                   contentDescription = "Finish workout",
-                  tint = colors.onSuccess,
+                  tint = colors.onAccent,
                   modifier = Modifier.size(20.dp),
                 )
               }
@@ -1748,7 +1748,7 @@ private fun WorkoutRingHeroSection(
               else -> "0 SETS"
             },
             style = IronSetTextStyles.Eyebrow.copy(fontSize = 12.sp),
-            color = colors.success,
+            color = colors.accent,
           )
         }
       }
@@ -1798,7 +1798,7 @@ private fun WorkoutRingHeroSection(
           label = "Sets Completed",
           value = "$completedSets",
           suffix = if (totalSets > 0) "/$totalSets" else "",
-          valueColor = colors.success,
+          valueColor = colors.accent,
           modifier = Modifier.weight(1f),
         )
         MetricColumn(
@@ -1822,7 +1822,7 @@ private fun WorkoutRingHeroSection(
           label = "Streak",
           value = "${streakDays}d",
           suffix = if (streakDays > 0) " active" else "",
-          valueColor = if (streakDays > 0) colors.success else colors.inkSecondary,
+          valueColor = if (streakDays > 0) colors.accent else colors.inkSecondary,
           modifier = Modifier.weight(1f),
         )
       }
@@ -1884,7 +1884,7 @@ private fun WorkoutRingHeroSection(
                       .fillMaxWidth()
                       .fillMaxHeight(frac.coerceAtLeast(0.14f))
                       .clip(RoundedCornerShape(8.dp))
-                      .background(colors.success),
+                      .background(colors.accent),
                   )
                 }
               }
@@ -1892,7 +1892,7 @@ private fun WorkoutRingHeroSection(
               Text(
                 text = "${idx + 1}",
                 style = IronSetTextStyles.TabularSmall.copy(fontSize = 11.sp),
-                color = if (frac >= 1f) colors.success else colors.inkMuted,
+                color = if (frac >= 1f) colors.accent else colors.inkMuted,
               )
             }
           }

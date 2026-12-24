@@ -162,7 +162,7 @@ fun LibraryTabScreen(
               onValueChange = { query = it },
               singleLine = true,
               textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.inkPrimary),
-              cursorBrush = SolidColor(colors.success),
+              cursorBrush = SolidColor(colors.accent),
               modifier = Modifier.fillMaxWidth(),
             )
           }
@@ -196,15 +196,15 @@ fun LibraryTabScreen(
             Box(
               modifier = Modifier
                 .clip(CircleShape)
-                .background(if (active) colors.success else colors.surfaceCard)
-                .border(1.dp, if (active) colors.success else colors.borderSubtle, CircleShape)
+                .background(if (active) colors.accent else colors.surfaceCard)
+                .border(1.dp, if (active) colors.accent else colors.borderSubtle, CircleShape)
                 .clickable { selectedMuscle = null }
                 .padding(horizontal = 14.dp, vertical = 8.dp),
             ) {
               Text(
                 text = "All",
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = if (active) colors.onSuccess else colors.inkSecondary,
+                color = if (active) colors.onAccent else colors.inkSecondary,
               )
             }
           }
@@ -213,15 +213,15 @@ fun LibraryTabScreen(
             Box(
               modifier = Modifier
                 .clip(CircleShape)
-                .background(if (active) colors.success else colors.surfaceCard)
-                .border(1.dp, if (active) colors.success else colors.borderSubtle, CircleShape)
+                .background(if (active) colors.accent else colors.surfaceCard)
+                .border(1.dp, if (active) colors.accent else colors.borderSubtle, CircleShape)
                 .clickable { selectedMuscle = if (active) null else group }
                 .padding(horizontal = 14.dp, vertical = 8.dp),
             ) {
               Text(
                 text = group.label,
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = if (active) colors.onSuccess else colors.inkSecondary,
+                color = if (active) colors.onAccent else colors.inkSecondary,
               )
             }
           }
@@ -296,7 +296,7 @@ private fun LibraryTabRow(
         modifier = Modifier
           .size(48.dp)
           .clip(RoundedCornerShape(12.dp))
-          .background(Color(0xFFFCFCFD)),
+          .background(colors.thumbnailSurface),
         contentAlignment = Alignment.Center,
       ) {
         if (isPreview) {
@@ -331,7 +331,7 @@ private fun LibraryTabRow(
         Text(
           text = item.muscleGroup.label.take(2).uppercase(),
           style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-          color = colors.success,
+          color = colors.accent,
         )
       }
     }
@@ -368,7 +368,7 @@ private fun LibraryTabRow(
       Text(
         text = "+ Add",
         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-        color = colors.success,
+        color = colors.accent,
       )
     }
   }

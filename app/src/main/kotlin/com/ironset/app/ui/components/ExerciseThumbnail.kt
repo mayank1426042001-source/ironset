@@ -16,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -53,7 +52,7 @@ fun ExerciseThumbnail(
     modifier = modifier
       .size(size)
       .clip(RoundedCornerShape(10.dp))
-      .background(if (drawableRes != null) Color(0xFFFCFCFD) else colors.surfaceElevated)
+      .background(if (drawableRes != null) colors.thumbnailSurface else colors.surfaceElevated)
       .border(1.dp, colors.borderSubtle, RoundedCornerShape(10.dp))
       .graphicsLayer { alpha = if (isCompleted) 0.42f else 1f },
     contentAlignment = Alignment.Center,
@@ -108,13 +107,13 @@ fun ExerciseThumbnail(
           .padding(2.dp)
           .size(15.dp)
           .clip(CircleShape)
-          .background(Color(0xDD000000)),
+          .background(colors.scrim.copy(alpha = 0.867f)),
         contentAlignment = Alignment.Center,
       ) {
         Icon(
           imageVector = IronIcons.Play,
           contentDescription = "Has tutorial video",
-          tint = Color.White,
+          tint = colors.onScrim,
           modifier = Modifier.size(8.dp),
         )
       }

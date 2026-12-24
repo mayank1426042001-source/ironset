@@ -155,7 +155,7 @@ fun BodyMeasurementsCard(
               Text(label, style = MaterialTheme.typography.labelSmall, color = colors.inkMuted)
               Text(valStr, style = IronSetTextStyles.TabularSmall.copy(fontWeight = FontWeight.Bold), color = colors.inkPrimary)
               if (delta != null) {
-                Text(delta, style = IronSetTextStyles.TabularSmall.copy(fontSize = 10.sp), color = colors.success)
+                Text(delta, style = IronSetTextStyles.TabularSmall.copy(fontSize = 10.sp), color = colors.accent)
               }
             }
           }
@@ -414,10 +414,10 @@ fun ProgressPhotosTimelineCard(
         Box(
           modifier = Modifier
             .clip(CircleShape)
-            .background(if (sel) colors.successSoft else colors.surfaceElevated)
+            .background(if (sel) colors.accentSoft else colors.surfaceElevated)
             .border(
               1.dp,
-              if (sel) colors.success.copy(alpha = 0.45f) else Color.Transparent,
+              if (sel) colors.accent.copy(alpha = 0.45f) else Color.Transparent,
               CircleShape,
             )
             .clickable { selectedPoseForUpload = pose }
@@ -426,7 +426,7 @@ fun ProgressPhotosTimelineCard(
           Text(
             text = pose,
             style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium),
-            color = if (sel) colors.success else colors.inkSecondary,
+            color = if (sel) colors.accent else colors.inkSecondary,
           )
         }
       }
@@ -473,10 +473,10 @@ fun ProgressPhotosTimelineCard(
                 .align(Alignment.TopStart)
                 .padding(6.dp)
                 .clip(RoundedCornerShape(6.dp))
-                .background(Color(0xCC000000))
+                .background(colors.scrim.copy(alpha = 0.8f))
                 .padding(horizontal = 6.dp, vertical = 2.dp),
             ) {
-              Text(photo.poseTag, style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp), color = Color.White)
+              Text(photo.poseTag, style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp), color = colors.onScrim)
             }
             Box(
               modifier = Modifier
@@ -484,25 +484,25 @@ fun ProgressPhotosTimelineCard(
                 .padding(6.dp)
                 .size(22.dp)
                 .clip(CircleShape)
-                .background(Color(0xCC000000))
+                .background(colors.scrim.copy(alpha = 0.8f))
                 .clickable { onDeletePhoto(photo.id) },
               contentAlignment = Alignment.Center,
             ) {
-              Icon(IronIcons.Close, contentDescription = "Delete photo", tint = Color.White, modifier = Modifier.size(11.dp))
+              Icon(IronIcons.Close, contentDescription = "Delete photo", tint = colors.onScrim, modifier = Modifier.size(11.dp))
             }
             Column(
               modifier = Modifier
                 .align(Alignment.BottomStart)
                 .fillMaxWidth()
-                .background(Color(0xCC000000))
+                .background(colors.scrim.copy(alpha = 0.8f))
                 .padding(horizontal = 8.dp, vertical = 5.dp),
             ) {
-              Text(photo.dateIso, style = IronSetTextStyles.TabularSmall.copy(fontSize = 10.sp), color = Color.White)
+              Text(photo.dateIso, style = IronSetTextStyles.TabularSmall.copy(fontSize = 10.sp), color = colors.onScrim)
               photo.weightKg?.let { w ->
                 Text(
                   text = WorkoutLogic.formatWeightWithUnit(w, weightUnit),
                   style = IronSetTextStyles.TabularSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
-                  color = Color(0xFFFF2E36),
+                  color = colors.accent,
                 )
               }
             }
@@ -570,7 +570,7 @@ private fun BeforeAfterCompareSheet(
         Text(
           text = "${before.dateIso} → ${after.dateIso} · $sign${WorkoutLogic.formatNumber(diffDisp)} ${weightUnit.label}",
           style = IronSetTextStyles.TabularSmall,
-          color = colors.success,
+          color = colors.accent,
         )
       }
 
@@ -641,12 +641,12 @@ private fun ComparePhotoColumn(
         modifier = Modifier
           .align(Alignment.BottomStart)
           .fillMaxWidth()
-          .background(Color(0xCC000000))
+          .background(colors.scrim.copy(alpha = 0.8f))
           .padding(horizontal = 8.dp, vertical = 5.dp),
       ) {
-        Text("${photo.dateIso} · ${photo.poseTag}", style = IronSetTextStyles.TabularSmall.copy(fontSize = 10.sp), color = Color.White)
+        Text("${photo.dateIso} · ${photo.poseTag}", style = IronSetTextStyles.TabularSmall.copy(fontSize = 10.sp), color = colors.onScrim)
         photo.weightKg?.let { w ->
-          Text(WorkoutLogic.formatWeightWithUnit(w, weightUnit), style = IronSetTextStyles.TabularSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold), color = Color(0xFFFF2E36))
+          Text(WorkoutLogic.formatWeightWithUnit(w, weightUnit), style = IronSetTextStyles.TabularSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold), color = colors.accent)
         }
       }
     }

@@ -203,13 +203,13 @@ fun SettingsScreen(
                   modifier = Modifier
                     .size(38.dp)
                     .clip(CircleShape)
-                    .background(colors.successSoft),
+                    .background(colors.accentSoft),
                   contentAlignment = Alignment.Center,
                 ) {
                   Icon(
                     imageVector = IronIcons.Crown,
                     contentDescription = null,
-                    tint = colors.success,
+                    tint = colors.accent,
                     modifier = Modifier.size(19.dp),
                   )
                 }
@@ -222,7 +222,7 @@ fun SettingsScreen(
                   Text(
                     text = "IronSet Pro · All features unlocked",
                     style = MaterialTheme.typography.bodySmall,
-                    color = colors.success,
+                    color = colors.accent,
                   )
                 }
                 Icon(
@@ -249,7 +249,7 @@ fun SettingsScreen(
                   modifier = Modifier
                     .size(8.dp)
                     .clip(CircleShape)
-                    .background(if (uiState.isCloudSynced) colors.success else colors.inkMuted),
+                    .background(if (uiState.isCloudSynced) colors.accent else colors.inkMuted),
                 )
                 Column(modifier = Modifier.weight(1f)) {
                   Text(
@@ -266,14 +266,14 @@ fun SettingsScreen(
                 Box(
                   modifier = Modifier
                     .clip(CircleShape)
-                    .background(colors.successSoft)
+                    .background(colors.accentSoft)
                     .clickable(enabled = !uiState.isCloudSyncing) { viewModel.syncCloudNow() }
                     .padding(horizontal = 13.dp, vertical = 7.dp),
                 ) {
                   Text(
                     text = if (uiState.isCloudSyncing) "Syncing..." else "Sync",
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                    color = colors.success,
+                    color = colors.accent,
                   )
                 }
               }
@@ -449,14 +449,14 @@ fun SettingsScreen(
                 Icon(
                   imageVector = IronIcons.Logout,
                   contentDescription = null,
-                  tint = colors.success,
+                  tint = colors.accent,
                   modifier = Modifier.size(17.dp),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                   text = "Log Out",
                   style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                  color = colors.success,
+                  color = colors.accent,
                 )
               }
             }
@@ -510,7 +510,7 @@ fun SettingsScreen(
       },
       confirmButton = {
         TextButton(onClick = { showSubscriptionDialog = false }) {
-          Text("Done", color = colors.success, fontWeight = FontWeight.Bold)
+          Text("Done", color = colors.accent, fontWeight = FontWeight.Bold)
         }
       },
     )
@@ -566,8 +566,8 @@ private fun SettingsSwitchRow(
       checked = checked,
       onCheckedChange = onCheckedChange,
       colors = SwitchDefaults.colors(
-        checkedThumbColor = colors.onSuccess,
-        checkedTrackColor = colors.success,
+        checkedThumbColor = colors.onAccent,
+        checkedTrackColor = colors.accent,
         uncheckedThumbColor = colors.inkSecondary,
         uncheckedTrackColor = colors.surfaceElevated,
         uncheckedBorderColor = colors.borderSubtle,
@@ -596,27 +596,27 @@ private fun CompactPillToggle(
     Box(
       modifier = Modifier
         .clip(CircleShape)
-        .background(if (isLeftSelected) colors.success else Color.Transparent)
+        .background(if (isLeftSelected) colors.accent else Color.Transparent)
         .clickable { onSelectLeft() }
         .padding(horizontal = 12.dp, vertical = 6.dp),
     ) {
       Text(
         text = leftLabel,
         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-        color = if (isLeftSelected) colors.onSuccess else colors.inkSecondary,
+        color = if (isLeftSelected) colors.onAccent else colors.inkSecondary,
       )
     }
     Box(
       modifier = Modifier
         .clip(CircleShape)
-        .background(if (!isLeftSelected) colors.success else Color.Transparent)
+        .background(if (!isLeftSelected) colors.accent else Color.Transparent)
         .clickable { onSelectRight() }
         .padding(horizontal = 12.dp, vertical = 6.dp),
     ) {
       Text(
         text = rightLabel,
         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-        color = if (!isLeftSelected) colors.onSuccess else colors.inkSecondary,
+        color = if (!isLeftSelected) colors.onAccent else colors.inkSecondary,
       )
     }
   }
