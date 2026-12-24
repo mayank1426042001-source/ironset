@@ -1,0 +1,5 @@
+# Copy these two lines into your local.properties file (which is gitignored)
+# after creating your free Supabase project at https://supabase.com and running supabase/schema.sql.
+# Once added, rebuild the app and IronSet will automatically use your cloud backend for all users.
+SUPABASE_URL=https://your-project-id.supabase.co
+SUPABASE_ANON_KEY=your-supabase-anon-public-key

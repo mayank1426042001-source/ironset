@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application
+        android:name=".IronSetApplication"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.IronSet">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Lock-screen live rest timer foreground service -->
+        <service
+            android:name=".system.RestTimerService"
+            android:exported="false"
+            android:foregroundServiceType="shortService" />
+
+        <!-- Notification action buttons (+15s, Pause/Resume, Skip) -->
+        <receiver
+            android:name=".system.RestTimerActionReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.ironset.app.action.REST_ADD_15" />
+                <action android:name="com.ironset.app.action.REST_TOGGLE_PAUSE" />
+                <action android:name="com.ironset.app.action.REST_SKIP" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Quiet daily workout & evening fuel reminders -->
+        <receiver
+            android:name=".system.ReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.ironset.app.action.WORKOUT_REMINDER" />
+                <action android:name="com.ironset.app.action.FUEL_REMINDER" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Minimal black Today home-screen widget -->
+        <receiver
+            android:name=".widget.IronSetTodayWidgetProvider"
+            android:exported="true"
+            android:label="IronSet · Today">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/ironset_today_widget_info" />
+        </receiver>
+
+        <!-- FileProvider for sharing generated Nothing-OS workout summary PNG cards -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+    </application>
+
+</manifest>
