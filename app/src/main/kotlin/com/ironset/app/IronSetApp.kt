@@ -3,6 +3,9 @@ package com.ironset.app
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -10,15 +13,19 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -34,8 +41,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -61,8 +69,11 @@ import com.ironset.app.ui.profile.SettingsScreen
 import com.ironset.app.ui.progress.ProgressScreen
 import com.ironset.app.ui.progress.ProgressSectionFilter
 import com.ironset.app.ui.progress.ProgressViewModel
+import com.ironset.app.ui.theme.IronMotion
 import com.ironset.app.ui.theme.IronSetTheme
 import com.ironset.app.ui.theme.IronSetThemeTokens
+import com.ironset.app.ui.theme.pressScale
+import com.ironset.app.ui.theme.tick
 
 private enum class MainTab(val label: String) {
   WORKOUT("Workout"),
@@ -332,30 +343,60 @@ private fun FloatingLiquidNavBar(
   modifier: Modifier = Modifier,
 ) {
   val colors = IronSetThemeTokens.colors
+  val haptic = LocalHapticFeedback.current
   val tabs = listOf(
     Triple(MainTab.WORKOUT, IronIcons.ActivityRing, "Workout"),
     Triple(MainTab.LIBRARY, IronIcons.BookOpen, "Library"),
     Triple(MainTab.PROFILE, IronIcons.User, "Profile"),
   )
+  val selectedIndex = tabs.indexOfFirst { it.first == selectedTab }.coerceAtLeast(0)
 
-  Row(
+  Box(
     modifier = modifier
       .widthIn(max = 316.dp)
       .height(62.dp)
       .liquidGlassNavBar(shape = CircleShape)
       .padding(horizontal = 6.dp, vertical = 5.dp),
-    horizontalArrangement = Arrangement.spacedBy(4.dp),
-    verticalAlignment = Alignment.CenterVertically,
   ) {
-    tabs.forEach { (tab, icon, label) ->
-      val active = tab == selectedTab
-      FloatingNavTabItem(
-        icon = icon,
-        label = label,
-        active = active,
-        onClick = { onSelectTab(tab) },
-        modifier = Modifier.weight(1f),
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+      val itemWidth = (maxWidth - 8.dp) / tabs.size
+      val pillOffset by animateDpAsState(
+        targetValue = (itemWidth + 4.dp) * selectedIndex.toFloat(),
+        animationSpec = IronMotion.snappySpring(),
+        label = "navPillOffset",
       )
+
+      // Sliding active pill behind the tab items
+      Box(
+        modifier = Modifier
+          .offset(x = pillOffset)
+          .width(itemWidth)
+          .height(52.dp)
+          .clip(CircleShape)
+          .background(colors.navActivePill),
+      )
+
+      Row(
+        modifier = Modifier.fillMaxSize(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        tabs.forEach { (tab, icon, label) ->
+          val active = tab == selectedTab
+          FloatingNavTabItem(
+            icon = icon,
+            label = label,
+            active = active,
+            onClick = {
+              if (!active) {
+                haptic.tick()
+                onSelectTab(tab)
+              }
+            },
+            modifier = Modifier.weight(1f),
+          )
+        }
+      }
     }
   }
 }
@@ -369,20 +410,36 @@ private fun FloatingNavTabItem(
   modifier: Modifier = Modifier,
 ) {
   val colors = IronSetThemeTokens.colors
+  val interactionSource = remember { MutableInteractionSource() }
+  val iconScaleState = animateFloatAsState(
+    targetValue = if (active) 1.12f else 1f,
+    animationSpec = IronMotion.snappySpring(),
+    label = "navIconScale",
+  )
+  val contentColor by animateColorAsState(
+    targetValue = if (active) colors.success else colors.inkSecondary,
+    animationSpec = IronMotion.standardTween(),
+    label = "navTabColor",
+  )
   Column(
     modifier = modifier
       .height(52.dp)
+      .pressScale(interactionSource, pressedScale = 0.94f)
       .clip(CircleShape)
-      .background(if (active) colors.navActivePill else Color.Transparent)
-      .clickable { onClick() },
+      .clickable(interactionSource = interactionSource, indication = null) { onClick() },
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.Center,
   ) {
     Icon(
       imageVector = icon,
       contentDescription = label,
-      tint = if (active) colors.success else colors.inkSecondary,
-      modifier = Modifier.size(20.dp),
+      tint = contentColor,
+      modifier = Modifier
+        .size(20.dp)
+        .graphicsLayer {
+          scaleX = iconScaleState.value
+          scaleY = iconScaleState.value
+        },
     )
     Text(
       text = label,
@@ -390,7 +447,7 @@ private fun FloatingNavTabItem(
         fontSize = 10.sp,
         fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
       ),
-      color = if (active) colors.success else colors.inkSecondary,
+      color = contentColor,
       maxLines = 1,
     )
   }
