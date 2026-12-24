@@ -122,7 +122,7 @@ fun EditProfileScreen(
           Box(
             modifier = Modifier
               .clip(CircleShape)
-              .background(colors.success)
+              .background(colors.accent)
               .clickable {
                 viewModel.saveUserProfile(
                   displayName = name,
@@ -142,7 +142,7 @@ fun EditProfileScreen(
             Text(
               text = "Save",
               style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-              color = colors.onSuccess,
+              color = colors.onAccent,
             )
           }
         }
@@ -204,14 +204,14 @@ fun EditProfileScreen(
                   .align(Alignment.BottomEnd)
                   .size(30.dp)
                   .clip(CircleShape)
-                  .background(colors.success)
+                  .background(colors.accent)
                   .border(2.dp, colors.canvas, CircleShape),
                 contentAlignment = Alignment.Center,
               ) {
                 Icon(
                   imageVector = IronIcons.Camera,
                   contentDescription = "Change photo",
-                  tint = colors.onSuccess,
+                  tint = colors.onAccent,
                   modifier = Modifier.size(14.dp),
                 )
               }
@@ -220,7 +220,7 @@ fun EditProfileScreen(
             Text(
               text = "Change photo",
               style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-              color = colors.success,
+              color = colors.accent,
               modifier = Modifier.clickable {
                 photoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
               },
@@ -320,7 +320,7 @@ private fun ProfileSegmentSelector(
             .weight(1f)
             .height(40.dp)
             .clip(CircleShape)
-            .background(if (isActive) colors.success else Color.Transparent)
+            .background(if (isActive) colors.accent else Color.Transparent)
             .clickable { onSelect(option) },
           contentAlignment = Alignment.Center,
         ) {
@@ -329,7 +329,7 @@ private fun ProfileSegmentSelector(
             style = MaterialTheme.typography.labelMedium.copy(
               fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
             ),
-            color = if (isActive) colors.onSuccess else colors.inkSecondary,
+            color = if (isActive) colors.onAccent else colors.inkSecondary,
             maxLines = 1,
           )
         }

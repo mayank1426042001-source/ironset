@@ -17,10 +17,23 @@ data class IronSetColors(
   val primary: Color,
   val primarySoft: Color,
   val onPrimary: Color,
-  // Luminous Fitness Crimson-Pink accent (#FA114F in dark, high-contrast #DF0E46 in light)
+  // Brand accent: Luminous Fitness Crimson-Pink (#FA114F in dark, high-contrast #DF0E46 in light)
+  val accent: Color,
+  val accentSoft: Color,
+  val onAccent: Color,
+  // Ring gradient stops: bright pink tip highlight + warm orange sweep end
+  val accentBright: Color,
+  val accentWarm: Color,
+  // True semantic success (PRs, positive progress) — green, distinct from brand accent
   val success: Color,
   val successSoft: Color,
   val onSuccess: Color,
+  // Caution states (deload week, back-off cues)
+  val warning: Color,
+  val warningSoft: Color,
+  // Cool secondary for previous-performance / comparison data (PREV column, deltas vs last time)
+  val dataSecondary: Color,
+  val dataSecondarySoft: Color,
   // Ring track (deep dark burgundy #350814 in dark, soft rose #FAD2DC in light)
   val ringTrack: Color,
   val inkPrimary: Color,
@@ -28,6 +41,13 @@ data class IronSetColors(
   val inkMuted: Color,
   val danger: Color,
   val dangerSoft: Color,
+  // Exercise line-art ground (light in both themes; dimmed in dark so thumbnails stop glowing)
+  val thumbnailSurface: Color,
+  // Photo-overlay scrim + content on top of it (black/white in both themes; alpha applied at call site)
+  val scrim: Color,
+  val onScrim: Color,
+  // Shadow tint base for glass chrome (alpha applied at call site)
+  val shadowInk: Color,
   // Liquid Glass & Floating Capsule Tokens
   val glassCardStart: Color,
   val glassCardEnd: Color,
@@ -47,6 +67,10 @@ data class IronSetColors(
   val ambientGlowRed: Color,
   val ambientGlowNeutral: Color,
   val dotMatrixGrid: Color,
+  // Categorical palette for muscle groups / multi-series data.
+  // Slot order is colorblind-aware (no red/green adjacency); slot 0 anchors to the brand accent.
+  // Chest=0, Back=1, Shoulders=2, Arms=3, Core=4, Legs=5 (see muscleGroupPaletteIndex).
+  val musclePalette: List<Color>,
   val isDark: Boolean,
 )
 
@@ -64,15 +88,28 @@ val NoirBlackPalette = IronSetColors(
   primarySoft = Color(0xFF1C1C20),
   onPrimary = Color(0xFF000000),
   // Signature Luminous Fitness Crimson-Pink (#FA114F)
-  success = Color(0xFFFA114F),
-  successSoft = Color(0x28FA114F),
+  accent = Color(0xFFFA114F),
+  accentSoft = Color(0x28FA114F),
+  onAccent = Color(0xFFFFFFFF),
+  accentBright = Color(0xFFFF4D7D),
+  accentWarm = Color(0xFFFF5E3A),
+  success = Color(0xFF30D158),
+  successSoft = Color(0x2930D158),
   onSuccess = Color(0xFFFFFFFF),
+  warning = Color(0xFFFFB340),
+  warningSoft = Color(0x29FFB340),
+  dataSecondary = Color(0xFF64D2FF),
+  dataSecondarySoft = Color(0x2964D2FF),
   ringTrack = Color(0xFF350814),
   inkPrimary = Color(0xFFFFFFFF),
   inkSecondary = Color(0xFF9E9EA8),
-  inkMuted = Color(0xFF63636D),
+  inkMuted = Color(0xFF82828E),
   danger = Color(0xFFFF453A),
   dangerSoft = Color(0xFF2C1215),
+  thumbnailSurface = Color(0xFFE8E8EC),
+  scrim = Color(0xFF000000),
+  onScrim = Color(0xFFFFFFFF),
+  shadowInk = Color(0xFF000000),
   // Liquid-glass floating chrome & cards
   glassCardStart = Color(0x14FFFFFF),
   glassCardEnd = Color(0x05FFFFFF),
@@ -92,6 +129,16 @@ val NoirBlackPalette = IronSetColors(
   ambientGlowRed = Color(0x22FA114F),
   ambientGlowNeutral = Color.Transparent,
   dotMatrixGrid = Color.Transparent,
+  musclePalette = listOf(
+    Color(0xFFFA114F), // Crimson (brand anchor)
+    Color(0xFF4D8DFF), // Blue
+    Color(0xFFFF8A3D), // Orange
+    Color(0xFF2EC4D6), // Teal
+    Color(0xFFA06BFF), // Purple
+    Color(0xFFFFC531), // Yellow
+    Color(0xFF8BD450), // Lime
+    Color(0xFFE14FE0), // Magenta
+  ),
   isDark = true,
 )
 
@@ -109,15 +156,28 @@ val MinimalLightPalette = IronSetColors(
   primarySoft = Color(0xFFE5E7EF),
   onPrimary = Color(0xFFFFFFFF),
   // High-contrast Fitness Crimson-Pink on crisp white
-  success = Color(0xFFDF0E46),
-  successSoft = Color(0x1EFA114F),
+  accent = Color(0xFFDF0E46),
+  accentSoft = Color(0x1EFA114F),
+  onAccent = Color(0xFFFFFFFF),
+  accentBright = Color(0xFFDF0E46),
+  accentWarm = Color(0xFFFF5E3A),
+  success = Color(0xFF1F7A34),
+  successSoft = Color(0x1F1F7A34),
   onSuccess = Color(0xFFFFFFFF),
+  warning = Color(0xFFB25E09),
+  warningSoft = Color(0x1FB25E09),
+  dataSecondary = Color(0xFF0066CC),
+  dataSecondarySoft = Color(0x1F0066CC),
   ringTrack = Color(0xFFF6CFD9),
   inkPrimary = Color(0xFF0A0A0D),
   inkSecondary = Color(0xFF4B4E5C),
-  inkMuted = Color(0xFF7B7F8F),
+  inkMuted = Color(0xFF64687A),
   danger = Color(0xFFD1242F),
   dangerSoft = Color(0xFFFEE2E2),
+  thumbnailSurface = Color(0xFFFCFCFD),
+  scrim = Color(0xFF000000),
+  onScrim = Color(0xFFFFFFFF),
+  shadowInk = Color(0xFF0A0A0D),
   glassCardStart = Color(0xFAFFFFFF),
   glassCardEnd = Color(0xEEFFFFFF),
   glassRimBright = Color(0xFFFFFFFF),
@@ -136,6 +196,16 @@ val MinimalLightPalette = IronSetColors(
   ambientGlowRed = Color(0x14DF0E46),
   ambientGlowNeutral = Color.Transparent,
   dotMatrixGrid = Color.Transparent,
+  musclePalette = listOf(
+    Color(0xFFDF0E46), // Crimson (brand anchor)
+    Color(0xFF2456D6), // Blue
+    Color(0xFFC24E08), // Orange
+    Color(0xFF0E7C86), // Teal
+    Color(0xFF6D3BD1), // Purple
+    Color(0xFF9A6B00), // Amber (yellow darkened for white ground)
+    Color(0xFF4C7A00), // Olive-lime
+    Color(0xFFB02AB5), // Magenta
+  ),
   isDark = false,
 )
 

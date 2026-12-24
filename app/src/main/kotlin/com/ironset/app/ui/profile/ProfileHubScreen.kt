@@ -211,7 +211,7 @@ fun ProfileHubScreen(
                 modifier = Modifier
                   .size(7.dp)
                   .clip(CircleShape)
-                  .background(if (homeState.isCloudSynced) colors.success else colors.inkMuted),
+                  .background(if (homeState.isCloudSynced) colors.accent else colors.inkMuted),
               )
               Text(
                 text = "${homeState.activeProgramName} · ${if (homeState.isCloudSynced) "Synced" else "Offline"}",
@@ -359,7 +359,7 @@ private fun ProfileStatCell(
         fontSize = 20.sp,
         fontWeight = FontWeight.Bold,
       ),
-      color = if (accent) colors.success else colors.inkPrimary,
+      color = if (accent) colors.accent else colors.inkPrimary,
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
     )
@@ -397,13 +397,13 @@ private fun ProfileHubTile(
         modifier = Modifier
           .size(36.dp)
           .clip(CircleShape)
-          .background(colors.successSoft),
+          .background(colors.accentSoft),
         contentAlignment = Alignment.Center,
       ) {
         Icon(
           imageVector = icon,
           contentDescription = null,
-          tint = colors.success,
+          tint = colors.accent,
           modifier = Modifier.size(18.dp),
         )
       }

@@ -323,7 +323,7 @@ fun ProgressScreenContent(
                   Text(
                     text = WorkoutLogic.formatWeightWithUnit(log.totalVolumeKg, uiState.weightUnit),
                     style = MaterialTheme.typography.labelSmall,
-                    color = colors.success,
+                    color = colors.accent,
                   )
                 }
               }
@@ -370,7 +370,7 @@ private fun DailyFuelCard(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Text("Daily fuel & recovery", style = MaterialTheme.typography.titleMedium, color = colors.inkPrimary)
-      Text("$doneCount / 4", style = IronSetTextStyles.TabularSmall, color = if (doneCount == 4) colors.success else colors.inkSecondary)
+      Text("$doneCount / 4", style = IronSetTextStyles.TabularSmall, color = if (doneCount == 4) colors.accent else colors.inkSecondary)
     }
 
     Spacer(modifier = Modifier.height(10.dp))
@@ -482,7 +482,7 @@ private fun ConsistencyCard(
       }
       Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(horizontalAlignment = Alignment.End) {
-          Text("$streakDays", style = IronSetTextStyles.TabularTimer, color = colors.success)
+          Text("$streakDays", style = IronSetTextStyles.TabularTimer, color = colors.accent)
           Text("streak", style = MaterialTheme.typography.labelSmall, color = colors.inkMuted)
         }
         Column(horizontalAlignment = Alignment.End) {
@@ -515,7 +515,7 @@ private fun ConsistencyCard(
                 .clip(RoundedCornerShape(4.dp))
                 .background(
                   when {
-                    isLogged -> colors.success
+                    isLogged -> colors.accent
                     else -> colors.surfaceElevated
                   },
                 )
@@ -700,6 +700,8 @@ private fun MuscleVolumeCard(stats: List<MuscleVolumeStat>) {
     stats.forEach { stat ->
       val ratio = if (stat.plannedSets > 0) (stat.completedSets.toFloat() / stat.plannedSets.toFloat()).coerceIn(0f, 1f) else 0f
       val inSweetSpot = stat.completedSets in 10..20
+      // Same categorical hue as the body map; full saturation in the sweet spot.
+      val groupColor = colors.musclePalette[muscleGroupPaletteIndex(stat.muscleGroup)]
       Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(
           modifier = Modifier.fillMaxWidth(),
@@ -709,7 +711,7 @@ private fun MuscleVolumeCard(stats: List<MuscleVolumeStat>) {
           Text(
             text = "${stat.completedSets} / ${stat.plannedSets} sets",
             style = IronSetTextStyles.TabularSmall,
-            color = if (inSweetSpot) colors.success else colors.inkSecondary,
+            color = if (inSweetSpot) groupColor else colors.inkSecondary,
           )
         }
         Box(
@@ -724,7 +726,7 @@ private fun MuscleVolumeCard(stats: List<MuscleVolumeStat>) {
               .fillMaxWidth(ratio)
               .height(4.dp)
               .clip(CircleShape)
-              .background(if (inSweetSpot) colors.success else colors.primary),
+              .background(if (inSweetSpot) groupColor else groupColor.copy(alpha = 0.55f)),
           )
         }
       }

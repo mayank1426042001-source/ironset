@@ -146,12 +146,12 @@ fun NotionCheckbox(
 ) {
   val colors = IronSetThemeTokens.colors
   val bgColor by animateColorAsState(
-    targetValue = if (checked) colors.successSoft else Color.Transparent,
+    targetValue = if (checked) colors.accentSoft else Color.Transparent,
     animationSpec = IronMotion.standardTween(),
     label = "cbBg",
   )
   val borderColor by animateColorAsState(
-    targetValue = if (checked) colors.success.copy(alpha = 0.55f) else colors.borderStrong,
+    targetValue = if (checked) colors.accent.copy(alpha = 0.55f) else colors.borderStrong,
     animationSpec = IronMotion.standardTween(),
     label = "cbBorder",
   )
@@ -186,7 +186,7 @@ fun NotionCheckbox(
       Icon(
         imageVector = IronIcons.Check,
         contentDescription = contentDescription,
-        tint = colors.success,
+        tint = colors.accent,
         modifier = Modifier
           .size(14.dp)
           .graphicsLayer {
@@ -257,8 +257,8 @@ fun ExerciseCard(
   val borderColor by animateColorAsState(
     targetValue = when {
       isDragging -> colors.primary
-      hasSuperset && !exercise.isCompleted -> colors.success.copy(alpha = 0.5f)
-      isCurrentExercise && !exercise.isCompleted -> colors.success.copy(alpha = 0.45f)
+      hasSuperset && !exercise.isCompleted -> colors.accent.copy(alpha = 0.5f)
+      isCurrentExercise && !exercise.isCompleted -> colors.accent.copy(alpha = 0.45f)
       isExpanded && !exercise.isCompleted -> colors.borderSubtle
       else -> Color.Transparent
     },
@@ -358,14 +358,14 @@ fun ExerciseCard(
             Box(
               modifier = Modifier
                 .clip(RoundedCornerShape(5.dp))
-                .background(colors.successSoft)
-                .border(1.dp, colors.success.copy(alpha = 0.5f), RoundedCornerShape(5.dp))
+                .background(colors.accentSoft)
+                .border(1.dp, colors.accent.copy(alpha = 0.5f), RoundedCornerShape(5.dp))
                 .padding(horizontal = 5.dp, vertical = 1.dp),
             ) {
               Text(
                 text = "SS ${exercise.supersetGroupId}",
                 style = IronSetTextStyles.TabularSmall.copy(fontWeight = FontWeight.Bold),
-                color = colors.success,
+                color = colors.accent,
               )
             }
           }
@@ -408,13 +408,13 @@ fun ExerciseCard(
           Box(
             modifier = Modifier
               .clip(RoundedCornerShape(6.dp))
-              .background(colors.successSoft)
+              .background(colors.accentSoft)
               .padding(horizontal = 7.dp, vertical = 2.dp),
           ) {
             Text(
               text = "↑ Ready for ${WorkoutLogic.suggestedDoubleProgressionBump(weightUnit)}",
               style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-              color = colors.success,
+              color = colors.accent,
             )
           }
         } else if (isDeloadWeek && !exercise.isCompleted) {
@@ -425,7 +425,7 @@ fun ExerciseCard(
           Text(
             text = "Deload: ${item.deloadWorkingSetTarget()} sets · −15% load$deloadWeightHint",
             style = MaterialTheme.typography.labelSmall,
-            color = colors.inkSecondary,
+            color = colors.warning,
           )
         }
       }
@@ -469,7 +469,7 @@ fun ExerciseCard(
               .fillMaxWidth()
               .height(186.dp)
               .clip(RoundedCornerShape(16.dp))
-              .background(if (drawableRes != null) Color(0xFFFCFCFD) else colors.surfaceElevated)
+              .background(if (drawableRes != null) colors.thumbnailSurface else colors.surfaceElevated)
               .clickable {
                 if (!exercise.videoUrl.isNullOrBlank() && !hasCustomOrBundledPhoto) {
                   onWatchTutorial(exercise.videoUrl)
@@ -526,14 +526,14 @@ fun ExerciseCard(
               Box(
                 modifier = Modifier
                   .clip(RoundedCornerShape(8.dp))
-                  .background(Color(0xD9000000))
+                  .background(colors.scrim.copy(alpha = 0.851f))
                   .clickable { onPickExerciseImage() }
                   .padding(horizontal = 10.dp, vertical = 5.dp),
               ) {
                 Text(
                   text = if (hasCustomOrBundledPhoto) "Change photo" else "Add photo",
                   style = MaterialTheme.typography.labelSmall,
-                  color = Color.White,
+                  color = colors.onScrim,
                 )
               }
 
@@ -541,14 +541,14 @@ fun ExerciseCard(
                 Row(
                   modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
-                    .background(Color(0xE6000000))
+                    .background(colors.scrim.copy(alpha = 0.902f))
                     .clickable { onWatchTutorial(exercise.videoUrl) }
                     .padding(horizontal = 10.dp, vertical = 5.dp),
                   verticalAlignment = Alignment.CenterVertically,
                   horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
-                  Icon(IronIcons.Play, contentDescription = null, tint = Color.White, modifier = Modifier.size(10.dp))
-                  Text("Watch tutorial", style = MaterialTheme.typography.labelSmall, color = Color.White)
+                  Icon(IronIcons.Play, contentDescription = null, tint = colors.onScrim, modifier = Modifier.size(10.dp))
+                  Text("Watch tutorial", style = MaterialTheme.typography.labelSmall, color = colors.onScrim)
                 }
               }
             }
@@ -683,7 +683,7 @@ fun ExerciseCard(
           Box(
             modifier = Modifier
               .clip(RoundedCornerShape(10.dp))
-              .background(if (hasSuperset) colors.successSoft else colors.surfaceElevated)
+              .background(if (hasSuperset) colors.accentSoft else colors.surfaceElevated)
               .clickable { onCycleSupersetGroup() }
               .padding(horizontal = 11.dp, vertical = 9.dp),
           ) {
@@ -692,7 +692,7 @@ fun ExerciseCard(
               style = MaterialTheme.typography.labelSmall.copy(
                 fontWeight = if (hasSuperset) FontWeight.Bold else FontWeight.Medium,
               ),
-              color = if (hasSuperset) colors.success else colors.inkSecondary,
+              color = if (hasSuperset) colors.accent else colors.inkSecondary,
             )
           }
 
@@ -904,7 +904,7 @@ private fun SetLogRow(
   // surface; upcoming sets stay flat so the eye lands on "now" first.
   val rowBg by animateColorAsState(
     targetValue = when {
-      isCurrent -> colors.successSoft
+      isCurrent -> colors.accentSoft
       set.isCompleted -> colors.surfaceDoneRow
       else -> Color.Transparent
     },
@@ -912,7 +912,7 @@ private fun SetLogRow(
     label = "setRowBg",
   )
   val rowBorder by animateColorAsState(
-    targetValue = if (isCurrent) colors.success.copy(alpha = 0.4f) else Color.Transparent,
+    targetValue = if (isCurrent) colors.accent.copy(alpha = 0.4f) else Color.Transparent,
     animationSpec = IronMotion.standardTween(),
     label = "setRowBorder",
   )
@@ -934,8 +934,8 @@ private fun SetLogRow(
         .clip(RoundedCornerShape(9.dp))
         .background(
           when {
-            isCurrent -> colors.success
-            setTag == SetTagType.FAILURE -> colors.successSoft
+            isCurrent -> colors.accent
+            setTag == SetTagType.FAILURE -> colors.accentSoft
             setTag == SetTagType.DROPSET -> colors.surfaceElevated
             setTag == SetTagType.WARMUP -> colors.surfaceElevated
             else -> Color.Transparent
@@ -945,7 +945,7 @@ private fun SetLogRow(
           if (!isCurrent && (setTag == SetTagType.FAILURE || setTag == SetTagType.DROPSET)) {
             Modifier.border(
               1.dp,
-              if (setTag == SetTagType.FAILURE) colors.success.copy(alpha = 0.5f) else colors.borderStrong,
+              if (setTag == SetTagType.FAILURE) colors.accent.copy(alpha = 0.5f) else colors.borderStrong,
               RoundedCornerShape(9.dp),
             )
           } else {
@@ -966,9 +966,9 @@ private fun SetLogRow(
           },
         ),
         color = when {
-          isCurrent -> colors.onSuccess
+          isCurrent -> colors.onAccent
           set.isCompleted -> colors.inkMuted
-          setTag == SetTagType.FAILURE -> colors.success
+          setTag == SetTagType.FAILURE -> colors.accent
           setTag == SetTagType.DROPSET -> colors.inkPrimary
           setTag == SetTagType.WARMUP -> colors.inkSecondary
           else -> colors.inkPrimary
@@ -982,7 +982,13 @@ private fun SetLogRow(
       text = prevText,
       struck = set.isCompleted,
       style = IronSetTextStyles.TabularSmall.copy(fontSize = 13.sp),
-      activeColor = if (isCurrent) colors.inkSecondary else colors.inkMuted,
+      // Actual previous performance reads in the cool data color; set-type
+      // labels (Warm-up / Dropset / AMRAP) stay muted ink.
+      activeColor = when {
+        set.lastWeightKg != null && set.lastReps != null -> colors.dataSecondary
+        isCurrent -> colors.inkSecondary
+        else -> colors.inkMuted
+      },
       struckColor = colors.inkMuted.copy(alpha = 0.6f),
       maxLines = 1,
       modifier = Modifier.weight(1f),

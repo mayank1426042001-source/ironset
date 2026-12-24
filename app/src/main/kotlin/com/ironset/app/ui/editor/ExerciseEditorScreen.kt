@@ -332,7 +332,7 @@ fun ExerciseEditorContent(
                     Text(
                       text = "Use",
                       style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                      color = colors.success,
+                      color = colors.accent,
                     )
                   }
                   if (idx < matchingExercises.lastIndex) {
@@ -552,7 +552,7 @@ fun ExerciseEditorContent(
                     .fillMaxWidth()
                     .height(186.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(if (drawableRes != null) Color(0xFFFCFCFD) else colors.surfaceElevated),
+                    .background(if (drawableRes != null) colors.thumbnailSurface else colors.surfaceElevated),
                 ) {
                   if (drawableRes != null) {
                     Image(
@@ -583,20 +583,20 @@ fun ExerciseEditorContent(
                     Box(
                       modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xCC000000))
+                        .background(colors.scrim.copy(alpha = 0.8f))
                         .clickable { onPickImage() }
                         .padding(horizontal = 12.dp, vertical = 7.dp),
                     ) {
-                      Text("Replace", style = MaterialTheme.typography.labelMedium, color = Color.White)
+                      Text("Replace", style = MaterialTheme.typography.labelMedium, color = colors.onScrim)
                     }
                     Box(
                       modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xCCDC2626))
+                        .background(colors.danger.copy(alpha = 0.8f))
                         .clickable { onRemoveImage() }
                         .padding(horizontal = 12.dp, vertical = 7.dp),
                     ) {
-                      Text("Remove", style = MaterialTheme.typography.labelMedium, color = Color.White)
+                      Text("Remove", style = MaterialTheme.typography.labelMedium, color = colors.onScrim)
                     }
                   }
                 }

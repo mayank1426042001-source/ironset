@@ -60,6 +60,12 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+enum class DeckCalendarMode {
+  DAY,
+  MONTH,
+  YEAR,
+}
+
 data class ResolvedDisplayDay(
   val date: LocalDate,
   val dayWithExercises: DayWithExercises,
@@ -587,36 +593,6 @@ class WorkoutHomeViewModel(
     selectedDayIndex.value = (now.dayOfWeek.value - 1).coerceIn(0, 6)
     expandedExerciseIds.value = emptySet()
     pagerSyncToken.update { it + 1 }
-  }
-
-  fun cycleCalendarMode() {
-    calendarMode.update { current ->
-      when (current) {
-        DeckCalendarMode.DAY -> DeckCalendarMode.MONTH
-        DeckCalendarMode.MONTH -> DeckCalendarMode.YEAR
-        DeckCalendarMode.YEAR -> DeckCalendarMode.DAY
-      }
-    }
-  }
-
-  fun setCalendarMode(mode: DeckCalendarMode) {
-    if (mode == DeckCalendarMode.MONTH) {
-      displayedYearMonth.value = YearMonth.from(uiState.value.activeDate)
-    }
-    calendarMode.value = mode
-  }
-
-  fun stepDisplayedMonth(deltaMonths: Long) {
-    displayedYearMonth.update { it.plusMonths(deltaMonths) }
-  }
-
-  fun stepDisplayedYear(deltaYears: Long) {
-    displayedYearMonth.update { it.plusYears(deltaYears) }
-  }
-
-  fun selectMonthAndOpen(yearMonth: YearMonth) {
-    displayedYearMonth.value = yearMonth
-    calendarMode.value = DeckCalendarMode.MONTH
   }
 
   fun toggleExerciseExpanded(exerciseId: Long) {

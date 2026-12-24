@@ -417,7 +417,7 @@ private fun FloatingNavTabItem(
     label = "navIconScale",
   )
   val contentColor by animateColorAsState(
-    targetValue = if (active) colors.success else colors.inkSecondary,
+    targetValue = if (active) colors.accent else colors.inkSecondary,
     animationSpec = IronMotion.standardTween(),
     label = "navTabColor",
   )

@@ -58,6 +58,9 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 /**
  * Reusable Apple Fitness–style luminous circular progress ring.
@@ -68,7 +71,7 @@ fun ActivityRingCanvas(
   modifier: Modifier = Modifier,
   strokeWidth: Dp = 24.dp,
   trackColor: Color = IronSetThemeTokens.colors.ringTrack,
-  activeColor: Color = IronSetThemeTokens.colors.success,
+  activeColor: Color = IronSetThemeTokens.colors.accent,
   showGlow: Boolean = false,
   animate: Boolean = true,
 ) {
@@ -79,8 +82,10 @@ fun ActivityRingCanvas(
     label = "activityRingSweep",
   )
   val sweepFraction = if (animate) animatedProgress else clamped
+  val colors = IronSetThemeTokens.colors
   val glowColor = activeColor.copy(alpha = 0.22f)
-  val brightTipColor = if (IronSetThemeTokens.colors.isDark) Color(0xFFFF4D7D) else activeColor
+  val brightTipColor = colors.accentBright
+  val warmColor = colors.accentWarm
 
   Canvas(modifier = modifier) {
     val strokePx = strokeWidth.toPx()
@@ -115,11 +120,16 @@ fun ActivityRingCanvas(
           style = Stroke(width = strokePx * 1.32f, cap = StrokeCap.Round),
         )
       }
+      // Fixed spatial sweep: accent at the top (arc start, gradient stop 0.75),
+      // through bright pink at 3 o'clock and warm orange at the bottom, back to
+      // accent on the left. Stops 0.0 and 1.0 share a color so there is no seam.
       drawArc(
         brush = Brush.sweepGradient(
-          0.0f to activeColor,
+          0.00f to brightTipColor,
+          0.22f to warmColor,
+          0.48f to activeColor,
           0.75f to activeColor,
-          1.0f to brightTipColor,
+          1.00f to brightTipColor,
         ),
         startAngle = -90f,
         sweepAngle = sweepAngle,
@@ -128,6 +138,19 @@ fun ActivityRingCanvas(
         size = arcSize,
         style = Stroke(width = strokePx, cap = StrokeCap.Round),
       )
+      // Luminous tip highlight riding the arc end (fades out as the ring closes).
+      if (sweepFraction < 0.995f) {
+        val tipAngleRad = (-90f + sweepAngle) * PI.toFloat() / 180f
+        val ringRadius = arcSize.width / 2f
+        drawCircle(
+          color = brightTipColor,
+          radius = strokePx / 2f,
+          center = Offset(
+            x = size.width / 2f + ringRadius * cos(tipAngleRad),
+            y = size.height / 2f + ringRadius * sin(tipAngleRad),
+          ),
+        )
+      }
     }
   }
 }
@@ -182,7 +205,7 @@ fun RingCalendarSheet(
     Box(
       modifier = Modifier
         .fillMaxSize()
-        .background(Color.Black.copy(alpha = 0.72f))
+        .background(colors.scrim.copy(alpha = 0.72f))
         .statusBarsPadding()
         .padding(top = 12.dp),
       contentAlignment = Alignment.BottomCenter,
@@ -376,7 +399,7 @@ private fun RingCalendarMonthBlock(
                 modifier = Modifier
                   .size(24.dp)
                   .clip(CircleShape)
-                  .background(if (isToday) colors.success else Color.Transparent),
+                  .background(if (isToday) colors.accent else Color.Transparent),
                 contentAlignment = Alignment.Center,
               ) {
                 Text(
@@ -386,8 +409,8 @@ private fun RingCalendarMonthBlock(
                     fontWeight = if (isToday || isSelected) FontWeight.Bold else FontWeight.Medium,
                   ),
                   color = when {
-                    isToday -> colors.onSuccess
-                    isSelected -> colors.success
+                    isToday -> colors.onAccent
+                    isSelected -> colors.accent
                     else -> colors.inkPrimary
                   },
                 )
@@ -412,7 +435,7 @@ private fun RingCalendarMonthBlock(
                       .padding(top = 1.dp)
                       .size(5.dp)
                       .clip(CircleShape)
-                      .background(colors.success),
+                      .background(colors.accent),
                   )
                 }
               }

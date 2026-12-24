@@ -96,12 +96,12 @@ fun SessionSummarySheet(
           modifier = Modifier
             .size(8.dp)
             .clip(CircleShape)
-            .background(colors.success),
+            .background(colors.accent),
         )
         Text(
           text = "SESSION COMPLETE · ${summary.dateIso}",
           style = IronSetTextStyles.TabularSmall.copy(fontSize = 11.sp, letterSpacing = 1.2.sp),
-          color = colors.success,
+          color = colors.accent,
         )
       }
 
@@ -169,8 +169,8 @@ fun SessionSummarySheet(
           modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(colors.successSoft)
-            .border(1.dp, colors.success.copy(alpha = 0.45f), RoundedCornerShape(16.dp))
+            .background(colors.accentSoft)
+            .border(1.dp, colors.accent.copy(alpha = 0.45f), RoundedCornerShape(16.dp))
             .padding(14.dp),
           verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -178,11 +178,11 @@ fun SessionSummarySheet(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
           ) {
-            Icon(IronIcons.Spark, contentDescription = null, tint = colors.success, modifier = Modifier.size(15.dp))
+            Icon(IronIcons.Spark, contentDescription = null, tint = colors.accent, modifier = Modifier.size(15.dp))
             Text(
               text = "PERSONAL RECORDS HIT",
               style = IronSetTextStyles.TabularSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp),
-              color = colors.success,
+              color = colors.accent,
             )
           }
           summary.prsHit.forEach { pr ->
@@ -203,7 +203,7 @@ fun SessionSummarySheet(
               Text(
                 text = "${WorkoutLogic.formatWeightWithUnit(pr.weightKg, weightUnit)} × ${pr.reps} · ${pr.kind.label}",
                 style = IronSetTextStyles.TabularSmall.copy(fontSize = 11.sp),
-                color = colors.success,
+                color = colors.accent,
               )
             }
           }
@@ -261,7 +261,7 @@ private fun SummaryStatTile(
     modifier = modifier
       .clip(RoundedCornerShape(16.dp))
       .background(colors.surfaceElevated)
-      .border(1.dp, if (highlight) colors.success.copy(alpha = 0.45f) else colors.borderSubtle, RoundedCornerShape(16.dp))
+      .border(1.dp, if (highlight) colors.accent.copy(alpha = 0.45f) else colors.borderSubtle, RoundedCornerShape(16.dp))
       .padding(horizontal = 14.dp, vertical = 12.dp),
     verticalArrangement = Arrangement.spacedBy(4.dp),
   ) {
@@ -273,7 +273,7 @@ private fun SummaryStatTile(
     Text(
       text = value,
       style = IronSetTextStyles.TabularTimer.copy(fontSize = 20.sp, fontWeight = FontWeight.Bold),
-      color = if (highlight) colors.success else colors.inkPrimary,
+      color = if (highlight) colors.accent else colors.inkPrimary,
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
     )

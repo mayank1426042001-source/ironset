@@ -44,8 +44,9 @@ import com.ironset.app.ui.theme.IronSetThemeTokens
 
 /**
  * Interactive Nothing-OS Front & Back Anatomical Muscle Heatmap.
- * Shades each muscle group by weekly completed working sets:
- * 0 = Resting | 1–5 = Light | 6–9 = Building | 10–20 = Optimal (Nothing Red) | 21+ = High Volume.
+ * Hue identifies the muscle group (categorical palette); saturation encodes
+ * weekly completed working sets:
+ * 0 = Resting (neutral) | 1–5 = Light | 6–9 = Building | 10–20 = Optimal (full hue) | 21+ = High Volume.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -75,12 +76,13 @@ fun MuscleBodyMapCard(
 
   fun muscleColor(group: String): Color {
     val sets = byGroup[group]?.completedSets ?: 0
+    val hue = colors.musclePalette[muscleGroupPaletteIndex(group)]
     return when {
       sets <= 0 -> colors.surfaceElevated
-      sets < 6 -> colors.inkSecondary.copy(alpha = 0.42f)
-      sets < 10 -> colors.inkPrimary.copy(alpha = 0.72f)
-      sets <= 20 -> colors.success
-      else -> colors.success.copy(alpha = 0.85f)
+      sets < 6 -> hue.copy(alpha = 0.35f)
+      sets < 10 -> hue.copy(alpha = 0.65f)
+      sets <= 20 -> hue
+      else -> hue.copy(alpha = 0.85f)
     }
   }
 
@@ -164,7 +166,13 @@ fun MuscleBodyMapCard(
             modifier = Modifier
               .size(6.dp)
               .clip(CircleShape)
-              .background(if (count >= 10) colors.success else if (isSel) colors.onPrimary else colors.borderStrong),
+              .background(
+                when {
+                  count > 0 -> colors.musclePalette[muscleGroupPaletteIndex(group)]
+                  isSel -> colors.onPrimary
+                  else -> colors.borderStrong
+                },
+              ),
           )
           Text(
             text = "$group · $count",
@@ -194,13 +202,13 @@ fun MuscleBodyMapCard(
         Text(
           text = recoveryStatus,
           style = MaterialTheme.typography.labelSmall,
-          color = if (selectedStat.completedSets in 10..20) colors.success else colors.inkSecondary,
+          color = if (selectedStat.completedSets in 10..20) colors.accent else colors.inkSecondary,
         )
       }
       Text(
         text = "${selectedStat.completedSets} / ${selectedStat.plannedSets} sets",
         style = IronSetTextStyles.TabularTimer.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold),
-        color = if (selectedStat.completedSets in 10..20) colors.success else colors.inkPrimary,
+        color = if (selectedStat.completedSets in 10..20) colors.accent else colors.inkPrimary,
       )
     }
 
@@ -211,9 +219,9 @@ fun MuscleBodyMapCard(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       LegendDot("0", colors.surfaceElevated, colors.inkMuted)
-      LegendDot("1–5", colors.inkSecondary.copy(alpha = 0.42f), colors.inkMuted)
-      LegendDot("6–9", colors.inkPrimary.copy(alpha = 0.72f), colors.inkMuted)
-      LegendDot("10–20 Optimal", colors.success, colors.success)
+      LegendDot("1–5", colors.accent.copy(alpha = 0.35f), colors.inkMuted)
+      LegendDot("6–9", colors.accent.copy(alpha = 0.65f), colors.inkMuted)
+      LegendDot("10–20 Optimal", colors.accent, colors.accent)
     }
   }
 }
@@ -342,6 +350,22 @@ private fun BodySilhouettePanel(
     }
   }
 }
+
+/**
+ * Stable categorical-palette slot for a muscle group, shared by the body map
+ * and the weekly-volume bars so a group keeps its hue across Progress.
+ * Unknown groups (e.g. Full Body) fall back to slot 0, the brand accent.
+ */
+internal fun muscleGroupPaletteIndex(rawGroup: String): Int =
+  when (normalizeMuscleKey(rawGroup)) {
+    "Chest" -> 0
+    "Back" -> 1
+    "Shoulders" -> 2
+    "Arms" -> 3
+    "Core" -> 4
+    "Legs" -> 5
+    else -> 0
+  }
 
 private fun normalizeMuscleKey(raw: String): String {
   val lower = raw.trim().lowercase()
