@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -109,7 +110,14 @@ fun IronSetApp(
     val colors = IronSetThemeTokens.colors
 
     if (activeUserIdState == -1L) {
-      Box(modifier = Modifier.fillMaxSize().background(colors.canvas))
+      // Session check in flight: accent spinner on canvas instead of a blank
+      // screen if DataStore is slow to answer.
+      Box(
+        modifier = Modifier.fillMaxSize().background(colors.canvas),
+        contentAlignment = Alignment.Center,
+      ) {
+        CircularProgressIndicator(color = colors.accent, strokeWidth = 3.dp)
+      }
       return@IronSetTheme
     }
 

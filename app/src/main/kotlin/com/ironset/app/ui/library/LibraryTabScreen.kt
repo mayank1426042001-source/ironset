@@ -55,6 +55,7 @@ import com.ironset.app.data.repository.ExerciseLibraryCatalog
 import com.ironset.app.data.repository.LibraryExercise
 import com.ironset.app.domain.model.MuscleGroup
 import com.ironset.app.domain.util.WorkoutLogic
+import com.ironset.app.ui.components.EmptyState
 import com.ironset.app.ui.components.ExerciseImageResolver
 import com.ironset.app.ui.components.IronIcons
 import com.ironset.app.ui.components.SpatialAmbientBackdrop
@@ -239,18 +240,12 @@ fun LibraryTabScreen(
         ) {
           if (filtered.isEmpty()) {
             item(key = "empty") {
-              Box(
-                modifier = Modifier
-                  .fillMaxWidth()
-                  .padding(vertical = 48.dp),
-                contentAlignment = Alignment.Center,
-              ) {
-                Text(
-                  text = "No matching exercises found.",
-                  style = MaterialTheme.typography.bodyMedium,
-                  color = colors.inkMuted,
-                )
-              }
+              EmptyState(
+                icon = IronIcons.Search,
+                headline = "No matching exercises",
+                caption = "Try a different search term or muscle group.",
+                modifier = Modifier.padding(vertical = 16.dp),
+              )
             }
           } else {
             items(filtered, key = { it.name }) { item ->

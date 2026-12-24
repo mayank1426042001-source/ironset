@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  XML mirrors of the Compose design tokens in ui/theme/Color.kt, for surfaces
+  that can't read Compose tokens (home-screen widget, splash, launcher icon).
+  This file holds the LIGHT palette (MinimalLightPalette); values-night holds
+  the dark palette (NoirBlackPalette). Keep hex values in sync with Color.kt.
+-->
+<resources>
+    <color name="ironset_canvas">#FFF3F4F7</color>
+    <color name="ironset_surface_card">#FFFFFFFF</color>
+    <color name="ironset_border_subtle">#FFD9DCE5</color>
+    <color name="ironset_primary_soft">#FFE5E7EF</color>
+    <color name="ironset_ink_primary">#FF0A0A0D</color>
+    <color name="ironset_ink_secondary">#FF4B4E5C</color>
+    <color name="ironset_ink_muted">#FF64687A</color>
+    <color name="ironset_accent">#FFDF0E46</color>
+    <color name="ironset_accent_soft">#1EFA114F</color>
+    <color name="ironset_accent_warm">#FFFF5E3A</color>
+    <color name="ironset_success">#FF1F7A34</color>
+    <color name="ironset_success_soft">#1F1F7A34</color>
+    <color name="ironset_warning">#FFB25E09</color>
+    <color name="ironset_warning_soft">#1FB25E09</color>
+    <color name="ironset_ring_track">#FFF6CFD9</color>
+</resources>

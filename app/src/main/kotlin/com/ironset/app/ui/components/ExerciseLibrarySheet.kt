@@ -218,18 +218,12 @@ fun ExerciseLibrarySheet(
       ) {
         if (filtered.isEmpty()) {
           item(key = "empty", contentType = "empty") {
-            Box(
-              modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 36.dp),
-              contentAlignment = Alignment.Center,
-            ) {
-              Text(
-                text = "No matching exercises found.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.inkMuted,
-              )
-            }
+            EmptyState(
+              icon = IronIcons.Search,
+              headline = "No matching exercises",
+              caption = "Try a different search term or muscle group.",
+              compact = true,
+            )
           }
         } else {
           items(filtered, key = { it.name }, contentType = { "exercise" }) { item ->

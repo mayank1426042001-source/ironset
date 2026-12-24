@@ -6,7 +6,6 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.view.View
 import android.widget.RemoteViews
 import com.ironset.app.MainActivity
@@ -126,10 +125,29 @@ class IronSetTodayWidgetProvider : AppWidgetProvider() {
         }
       }
 
+      // Semantic badge: success green when done, warning amber on deload,
+      // neutral ink otherwise. Colors resolve from res/values(-night) token
+      // mirrors so the widget follows the system light/dark setting.
+      val showDeloadBadge = isDeload && badgeText.contains("Deload")
       views.setTextViewText(R.id.widget_badge, badgeText)
       views.setTextColor(
         R.id.widget_badge,
-        if (completed) Color.parseColor("#FFFF2E36") else Color.WHITE,
+        context.getColor(
+          when {
+            completed -> R.color.ironset_success
+            showDeloadBadge -> R.color.ironset_warning
+            else -> R.color.ironset_ink_primary
+          },
+        ),
+      )
+      views.setInt(
+        R.id.widget_badge,
+        "setBackgroundResource",
+        when {
+          completed -> R.drawable.widget_pill_bg_success
+          showDeloadBadge -> R.drawable.widget_pill_bg_warning
+          else -> R.drawable.widget_pill_bg
+        },
       )
       views.setTextViewText(R.id.widget_day_name, dayTitle)
       views.setTextViewText(R.id.widget_split_label, splitSubtitle)
@@ -138,7 +156,9 @@ class IronSetTodayWidgetProvider : AppWidgetProvider() {
       views.setTextViewText(R.id.widget_status, statusText)
       views.setTextColor(
         R.id.widget_status,
-        if (completed) Color.parseColor("#FF34D399") else Color.parseColor("#FF9A9AA3"),
+        context.getColor(
+          if (completed) R.color.ironset_success else R.color.ironset_ink_secondary,
+        ),
       )
 
       val launchIntent = Intent(context, MainActivity::class.java).apply {

@@ -63,6 +63,7 @@ import com.ironset.app.domain.model.AppThemeMode
 import com.ironset.app.domain.model.WeightUnit
 import com.ironset.app.domain.util.WorkoutLogic
 import com.ironset.app.system.WorkoutSessionController
+import com.ironset.app.ui.components.EmptyState
 import com.ironset.app.ui.components.IronIcons
 import com.ironset.app.ui.components.NotionCheckbox
 import com.ironset.app.ui.components.NotionStrikeText
@@ -229,15 +230,13 @@ fun ProgressScreenContent(
                   .fillMaxWidth()
                   .clip(RoundedCornerShape(20.dp))
                   .background(colors.surfaceCard)
-                  .border(1.dp, colors.borderSubtle, RoundedCornerShape(20.dp))
-                  .padding(24.dp),
-                contentAlignment = Alignment.Center,
+                  .border(1.dp, colors.borderSubtle, RoundedCornerShape(20.dp)),
               ) {
-                Text(
-                  text = "Complete sets in your workout split to light up your weekly muscle heatmap.",
-                  style = MaterialTheme.typography.bodyMedium,
-                  color = colors.inkSecondary,
-                  textAlign = TextAlign.Center,
+                EmptyState(
+                  icon = IronIcons.BodyMap,
+                  headline = "No muscle data yet",
+                  caption = "Complete sets in your workout split to light up your weekly muscle heatmap.",
+                  compact = true,
                 )
               }
             }
@@ -556,11 +555,11 @@ private fun StrengthChartCard(
     Spacer(modifier = Modifier.height(4.dp))
 
     if (exerciseNames.isEmpty()) {
-      Text(
-        text = "Log weights and complete a workout day to chart your top weight and estimated 1RM progression.",
-        style = MaterialTheme.typography.bodySmall,
-        color = colors.inkMuted,
-        modifier = Modifier.padding(top = 6.dp),
+      EmptyState(
+        icon = IronIcons.Chart,
+        headline = "No strength data yet",
+        caption = "Log weights and complete a workout day to chart your top weight and estimated 1RM progression.",
+        compact = true,
       )
       return@Column
     }

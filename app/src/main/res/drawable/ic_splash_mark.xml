@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Splash mark: same plate/bar/stripe geometry as the launcher icon, drawn on a
+  240 viewport with the graphic inside the center 160dp circle the Android 12+
+  splash mask keeps visible.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="240dp"
+    android:viewportWidth="240"
+    android:viewportHeight="240">
+    <!-- Plate ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M67,120 a53,53 0 1,0 106,0 a53,53 0 1,0 -106,0"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="18" />
+    <!-- Crimson stripe segments on the ring -->
+    <path
+        android:fillColor="#FFFA114F"
+        android:pathData="M112,58.5 h16 v29.5 h-16 z" />
+    <path
+        android:fillColor="#FFFA114F"
+        android:pathData="M112,152 h16 v29.5 h-16 z" />
+    <!-- Barbell bar -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M60,112 h120 a8,8 0 0 1 8,8 a8,8 0 0 1 -8,8 h-120 a8,8 0 0 1 -8,-8 a8,8 0 0 1 8,-8 z" />
+    <!-- Collars -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M65,100 h2 a4,4 0 0 1 4,4 v32 a4,4 0 0 1 -4,4 h-2 a4,4 0 0 1 -4,-4 v-32 a4,4 0 0 1 4,-4 z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M173,100 h2 a4,4 0 0 1 4,4 v32 a4,4 0 0 1 -4,4 h-2 a4,4 0 0 1 -4,-4 v-32 a4,4 0 0 1 4,-4 z" />
+    <!-- Hub -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M110,120 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0" />
+</vector>
