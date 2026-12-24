@@ -215,7 +215,7 @@ fun DayOptionsSheet(
           modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(colors.successSoft.copy(alpha = 0.65f))
+            .background(colors.accentSoft.copy(alpha = 0.65f))
             .clickable {
               onMakeRestDayWorkout()
               onDismiss()
@@ -223,7 +223,7 @@ fun DayOptionsSheet(
             .padding(vertical = 12.dp, horizontal = 10.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          Icon(IronIcons.Dumbbell, contentDescription = null, tint = colors.success, modifier = Modifier.size(19.dp))
+          Icon(IronIcons.Dumbbell, contentDescription = null, tint = colors.accent, modifier = Modifier.size(19.dp))
           Spacer(modifier = Modifier.width(12.dp))
           Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -303,7 +303,7 @@ fun DayOptionsSheet(
             .padding(vertical = 12.dp, horizontal = 4.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          Icon(IronIcons.Refresh, contentDescription = null, tint = colors.success, modifier = Modifier.size(19.dp))
+          Icon(IronIcons.Refresh, contentDescription = null, tint = colors.accent, modifier = Modifier.size(19.dp))
           Spacer(modifier = Modifier.width(12.dp))
           Column(modifier = Modifier.weight(1f)) {
             Text("Reset day for next week", style = MaterialTheme.typography.titleSmall, color = colors.inkPrimary)

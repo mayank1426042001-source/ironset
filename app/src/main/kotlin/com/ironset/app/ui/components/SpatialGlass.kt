@@ -15,7 +15,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -56,8 +55,8 @@ fun Modifier.spatialGlassCard(
     this.shadow(
       elevation = lightShadowElevation,
       shape = shape,
-      ambientColor = Color(0x160A0A0D),
-      spotColor = Color(0x1E0A0A0D),
+      ambientColor = colors.shadowInk.copy(alpha = 0.086f),
+      spotColor = colors.shadowInk.copy(alpha = 0.118f),
     )
   } else {
     this
@@ -84,9 +83,9 @@ fun Modifier.spatialGlassPill(
       Brush.verticalGradient(listOf(colors.glassPillStart, colors.glassPillEnd))
     }
   }
-  val rimBrush = remember(colors.isDark, active, colors.glassRimBright, colors.glassRimSubtle, colors.success) {
+  val rimBrush = remember(colors.isDark, active, colors.glassRimBright, colors.glassRimSubtle, colors.accent) {
     if (active) {
-      Brush.verticalGradient(listOf(colors.success.copy(alpha = 0.9f), colors.success.copy(alpha = 0.6f)))
+      Brush.verticalGradient(listOf(colors.accent.copy(alpha = 0.9f), colors.accent.copy(alpha = 0.6f)))
     } else {
       Brush.verticalGradient(listOf(colors.glassRimBright, colors.glassRimSubtle))
     }
@@ -96,8 +95,8 @@ fun Modifier.spatialGlassPill(
     this.shadow(
       elevation = 4.dp,
       shape = shape,
-      ambientColor = Color(0x140A0A0D),
-      spotColor = Color(0x1C0A0A0D),
+      ambientColor = colors.shadowInk.copy(alpha = 0.078f),
+      spotColor = colors.shadowInk.copy(alpha = 0.110f),
     )
   } else {
     this
@@ -128,15 +127,15 @@ fun Modifier.liquidGlassNavBar(
     this.shadow(
       elevation = 12.dp,
       shape = shape,
-      ambientColor = Color(0x1A0A0A0D),
-      spotColor = Color(0x260A0A0D),
+      ambientColor = colors.shadowInk.copy(alpha = 0.102f),
+      spotColor = colors.shadowInk.copy(alpha = 0.149f),
     )
   } else {
     this.shadow(
       elevation = 16.dp,
       shape = shape,
-      ambientColor = Color(0x99000000),
-      spotColor = Color(0xCC000000),
+      ambientColor = colors.shadowInk.copy(alpha = 0.6f),
+      spotColor = colors.shadowInk.copy(alpha = 0.8f),
     )
   }
 

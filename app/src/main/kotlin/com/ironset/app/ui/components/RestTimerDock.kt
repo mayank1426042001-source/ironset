@@ -90,12 +90,12 @@ fun RestTimerDock(
     timerState.remainingSeconds in 1..5
 
   val ringColorState = animateColorAsState(
-    targetValue = if (isFinalSeconds) colors.success else colors.primary,
+    targetValue = if (isFinalSeconds) colors.accent else colors.primary,
     animationSpec = IronMotion.standardTween(),
     label = "restRingColor",
   )
   val timeColor by animateColorAsState(
-    targetValue = if (isFinalSeconds) colors.success else colors.inkPrimary,
+    targetValue = if (isFinalSeconds) colors.accent else colors.inkPrimary,
     animationSpec = IronMotion.standardTween(),
     label = "restTimeColor",
   )

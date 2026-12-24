@@ -271,7 +271,7 @@ fun AuthScreenContent(
             .fillMaxWidth()
             .height(56.dp)
             .clip(CircleShape)
-            .background(if (uiState.isLoading) colors.success.copy(alpha = 0.7f) else colors.success)
+            .background(if (uiState.isLoading) colors.accent.copy(alpha = 0.7f) else colors.accent)
             .clickable(enabled = !uiState.isLoading) { onSubmit() },
           contentAlignment = Alignment.Center,
         ) {
@@ -281,21 +281,21 @@ fun AuthScreenContent(
               horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
               CircularProgressIndicator(
-                color = colors.onSuccess,
+                color = colors.onAccent,
                 strokeWidth = 2.dp,
                 modifier = Modifier.size(18.dp),
               )
               Text(
                 text = if (uiState.isSignUpMode) "Setting up account..." else "Signing in...",
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                color = colors.onSuccess,
+                color = colors.onAccent,
               )
             }
           } else {
             Text(
               text = if (uiState.isSignUpMode) "Create account" else "Sign in",
               style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-              color = colors.onSuccess,
+              color = colors.onAccent,
             )
           }
         }
@@ -339,7 +339,7 @@ fun CleanInputField(
         .background(colors.surfaceCard)
         .border(
           width = 1.dp,
-          color = if (isFocused) colors.success else colors.borderSubtle,
+          color = if (isFocused) colors.accent else colors.borderSubtle,
           shape = RoundedCornerShape(16.dp),
         )
         .padding(start = 16.dp, end = if (trailingContent != null) 8.dp else 16.dp, top = 15.dp, bottom = 15.dp),
@@ -359,7 +359,7 @@ fun CleanInputField(
           singleLine = singleLine,
           minLines = minLines,
           textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.inkPrimary),
-          cursorBrush = SolidColor(colors.success),
+          cursorBrush = SolidColor(colors.accent),
           visualTransformation = visualTransformation,
           keyboardOptions = keyboardOptions,
           keyboardActions = keyboardActions,

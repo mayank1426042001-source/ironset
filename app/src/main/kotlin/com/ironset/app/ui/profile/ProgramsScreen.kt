@@ -128,7 +128,7 @@ fun ProgramsScreen(
             Text(
               text = "+ Save",
               style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-              color = colors.success,
+              color = colors.accent,
             )
           }
         }
@@ -176,7 +176,7 @@ fun ProgramsScreen(
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp,
                   ),
-                  color = colors.success,
+                  color = colors.accent,
                 )
                 Text(
                   text = uiState.activeProgramName,
@@ -234,14 +234,14 @@ fun ProgramsScreen(
               Box(
                 modifier = Modifier
                   .clip(CircleShape)
-                  .background(if (isActive) colors.success else colors.surfaceElevated)
-                  .border(1.dp, if (isActive) colors.success else colors.borderSubtle, CircleShape)
+                  .background(if (isActive) colors.accent else colors.surfaceElevated)
+                  .border(1.dp, if (isActive) colors.accent else colors.borderSubtle, CircleShape)
                   .padding(horizontal = 14.dp, vertical = 8.dp),
               ) {
                 Text(
                   text = if (isActive) "Active" else "Switch",
                   style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                  color = if (isActive) colors.onSuccess else colors.inkPrimary,
+                  color = if (isActive) colors.onAccent else colors.inkPrimary,
                 )
               }
             }
@@ -288,14 +288,14 @@ fun ProgramsScreen(
                 Box(
                   modifier = Modifier
                     .clip(CircleShape)
-                    .background(colors.successSoft)
+                    .background(colors.accentSoft)
                     .clickable { viewModel.applyCustomTemplate(template.id) }
                     .padding(horizontal = 13.dp, vertical = 7.dp),
                 ) {
                   Text(
                     text = "Load",
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                    color = colors.success,
+                    color = colors.accent,
                   )
                 }
 
@@ -345,7 +345,7 @@ fun ProgramsScreen(
             }
           },
         ) {
-          Text("Save", color = colors.success, fontWeight = FontWeight.Bold)
+          Text("Save", color = colors.accent, fontWeight = FontWeight.Bold)
         }
       },
       dismissButton = {
