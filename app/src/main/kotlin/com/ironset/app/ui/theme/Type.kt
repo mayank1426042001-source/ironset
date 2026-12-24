@@ -15,20 +15,19 @@ val GeistFontFamily = FontFamily(
   Font(R.font.geist_bold, FontWeight.Bold),
 )
 
+/** Display voice — headlines and titles. Body/labels stay Geist, numerals stay mono. */
+val SpaceGroteskFontFamily = FontFamily(
+  Font(R.font.space_grotesk_medium, FontWeight.Medium),
+  Font(R.font.space_grotesk_semibold, FontWeight.SemiBold),
+  Font(R.font.space_grotesk_bold, FontWeight.Bold),
+)
+
 val JetBrainsMonoFontFamily = FontFamily(
   Font(R.font.jetbrains_mono_medium, FontWeight.Medium),
   Font(R.font.jetbrains_mono_bold, FontWeight.Bold),
 )
 
 object IronSetTextStyles {
-  val DayCardTitle = TextStyle(
-    fontFamily = GeistFontFamily,
-    fontWeight = FontWeight.Bold,
-    fontSize = 40.sp,
-    lineHeight = 44.sp,
-    letterSpacing = (-1.3).sp,
-  )
-
   val TabularTimer = TextStyle(
     fontFamily = JetBrainsMonoFontFamily,
     fontWeight = FontWeight.Bold,
@@ -83,33 +82,42 @@ object IronSetTextStyles {
 }
 
 val IronSetTypography = Typography(
+  // Display/headline/title styles speak Space Grotesk; tracking runs a touch
+  // tighter than Geist needed because Space Grotesk's forms are wider.
   displaySmall = TextStyle(
-    fontFamily = GeistFontFamily,
+    fontFamily = SpaceGroteskFontFamily,
+    fontWeight = FontWeight.Bold,
+    fontSize = 32.sp,
+    lineHeight = 36.sp,
+    letterSpacing = (-0.8).sp,
+  ),
+  headlineLarge = TextStyle(
+    fontFamily = SpaceGroteskFontFamily,
     fontWeight = FontWeight.Bold,
     fontSize = 32.sp,
     lineHeight = 36.sp,
     letterSpacing = (-0.8).sp,
   ),
   headlineMedium = TextStyle(
-    fontFamily = GeistFontFamily,
+    fontFamily = SpaceGroteskFontFamily,
     fontWeight = FontWeight.Bold,
     fontSize = 22.sp,
     lineHeight = 28.sp,
     letterSpacing = (-0.5).sp,
   ),
   headlineSmall = TextStyle(
-    fontFamily = GeistFontFamily,
+    fontFamily = SpaceGroteskFontFamily,
     fontWeight = FontWeight.Bold,
     fontSize = 19.sp,
     lineHeight = 24.sp,
-    letterSpacing = (-0.3).sp,
+    letterSpacing = (-0.4).sp,
   ),
   titleLarge = TextStyle(
-    fontFamily = GeistFontFamily,
+    fontFamily = SpaceGroteskFontFamily,
     fontWeight = FontWeight.Bold,
     fontSize = 18.sp,
     lineHeight = 23.sp,
-    letterSpacing = (-0.2).sp,
+    letterSpacing = (-0.3).sp,
   ),
   titleMedium = TextStyle(
     fontFamily = GeistFontFamily,
