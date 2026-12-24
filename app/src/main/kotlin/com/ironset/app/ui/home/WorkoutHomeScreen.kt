@@ -14,9 +14,9 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -27,6 +27,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -74,6 +75,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -105,9 +107,12 @@ import com.ironset.app.ui.components.RestTimerDock
 import com.ironset.app.ui.components.SpatialAmbientBackdrop
 import com.ironset.app.ui.components.spatialGlassCard
 import com.ironset.app.ui.components.spatialGlassPill
+import com.ironset.app.ui.theme.IronMotion
 import com.ironset.app.ui.theme.IronSetTextStyles
 import com.ironset.app.ui.theme.IronSetTheme
 import com.ironset.app.ui.theme.IronSetThemeTokens
+import com.ironset.app.ui.theme.pressScale
+import com.ironset.app.ui.theme.tick
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -290,6 +295,7 @@ fun DayDeckContent(
 ) {
   val colors = IronSetThemeTokens.colors
   val scope = rememberCoroutineScope()
+  val haptic = LocalHapticFeedback.current
   var optionsTarget by remember { mutableStateOf<Triple<LocalDate, DayWithExercises, Boolean>?>(null) }
   var optionsIsSkipped by remember { mutableStateOf(false) }
   var showProfileSheet by remember { mutableStateOf(false) }
@@ -419,8 +425,8 @@ fun DayDeckContent(
           ) {
             AnimatedVisibility(
               visible = showTodayChip,
-              enter = fadeIn(tween(180)) + scaleIn(initialScale = 0.9f),
-              exit = fadeOut(tween(140)) + scaleOut(targetScale = 0.9f),
+              enter = fadeIn(IronMotion.standardTween()) + scaleIn(initialScale = 0.9f),
+              exit = fadeOut(IronMotion.fastTween()) + scaleOut(targetScale = 0.9f),
             ) {
               Row(
                 modifier = Modifier
@@ -549,20 +555,20 @@ fun DayDeckContent(
             transitionSpec = {
               val zoomingOut = targetState.ordinal > initialState.ordinal
               if (zoomingOut) {
-                (fadeIn(tween(240)) + scaleIn(
+                (fadeIn(IronMotion.standardTween()) + scaleIn(
                   initialScale = 1.09f,
                   animationSpec = spring(stiffness = 380f, dampingRatio = 0.86f),
-                )) togetherWith (fadeOut(tween(180)) + scaleOut(
+                )) togetherWith (fadeOut(IronMotion.fastTween()) + scaleOut(
                   targetScale = 0.87f,
-                  animationSpec = tween(200),
+                  animationSpec = IronMotion.standardTween(),
                 ))
               } else {
-                (fadeIn(tween(240)) + scaleIn(
+                (fadeIn(IronMotion.standardTween()) + scaleIn(
                   initialScale = 0.88f,
                   animationSpec = spring(stiffness = 380f, dampingRatio = 0.86f),
-                )) togetherWith (fadeOut(tween(180)) + scaleOut(
+                )) togetherWith (fadeOut(IronMotion.fastTween()) + scaleOut(
                   targetScale = 1.08f,
-                  animationSpec = tween(200),
+                  animationSpec = IronMotion.standardTween(),
                 ))
               }
             },
@@ -693,8 +699,8 @@ fun DayDeckContent(
 
           AnimatedVisibility(
             visible = isOnMonday || isOnSunday,
-            enter = fadeIn(tween(180)) + expandVertically(),
-            exit = fadeOut(tween(140)) + shrinkVertically(),
+            enter = fadeIn(IronMotion.standardTween()) + expandVertically(),
+            exit = fadeOut(IronMotion.fastTween()) + shrinkVertically(),
           ) {
             val fmt = remember { DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()) }
             Row(
@@ -753,8 +759,8 @@ fun DayDeckContent(
 
           AnimatedVisibility(
             visible = uiState.calendarMode == DeckCalendarMode.DAY && uiState.days.isNotEmpty(),
-            enter = fadeIn(tween(200)) + expandVertically(),
-            exit = fadeOut(tween(150)) + shrinkVertically(),
+            enter = fadeIn(IronMotion.standardTween()) + expandVertically(),
+            exit = fadeOut(IronMotion.fastTween()) + shrinkVertically(),
           ) {
             Row(
               modifier = Modifier
@@ -773,11 +779,42 @@ fun DayDeckContent(
                 val letter = dayItem.day.shortName.first().toString()
                 val isTodayCell = stripDate == uiState.todayDate
 
+                val letterColor by animateColorAsState(
+                  targetValue = when {
+                    isSelected -> colors.success
+                    isTodayCell -> colors.inkPrimary
+                    isDone -> colors.inkPrimary
+                    else -> colors.inkMuted
+                  },
+                  animationSpec = IronMotion.standardTween(),
+                  label = "stripLetterColor",
+                )
+                val dateColor by animateColorAsState(
+                  targetValue = when {
+                    isSelected -> colors.inkPrimary
+                    isTodayCell -> colors.success
+                    else -> colors.inkSecondary
+                  },
+                  animationSpec = IronMotion.standardTween(),
+                  label = "stripDateColor",
+                )
+                val haloColor by animateColorAsState(
+                  targetValue = if (isSelected) colors.successSoft else Color.Transparent,
+                  animationSpec = IronMotion.standardTween(),
+                  label = "stripHaloColor",
+                )
+                val dotScaleState = animateFloatAsState(
+                  targetValue = if (isSelected) 1.3f else 1f,
+                  animationSpec = IronMotion.snappySpring(),
+                  label = "stripDotScale",
+                )
+
                 Column(
                   modifier = Modifier
                     .weight(1f)
                     .clip(CircleShape)
                     .clickable {
+                      if (!isSelected) haptic.tick()
                       scope.launch { pagerState.animateScrollToPage(idx) }
                     }
                     .padding(vertical = 4.dp),
@@ -790,12 +827,7 @@ fun DayDeckContent(
                       fontSize = 10.sp,
                       fontWeight = if (isSelected || isTodayCell) FontWeight.Bold else FontWeight.Medium,
                     ),
-                    color = when {
-                      isSelected -> colors.success
-                      isTodayCell -> colors.inkPrimary
-                      isDone -> colors.inkPrimary
-                      else -> colors.inkMuted
-                    },
+                    color = letterColor,
                   )
                   Text(
                     text = stripDate.dayOfMonth.toString(),
@@ -803,23 +835,23 @@ fun DayDeckContent(
                       fontSize = 11.sp,
                       fontWeight = if (isSelected || isTodayCell) FontWeight.Bold else FontWeight.Normal,
                     ),
-                    color = when {
-                      isSelected -> colors.inkPrimary
-                      isTodayCell -> colors.success
-                      else -> colors.inkSecondary
-                    },
+                    color = dateColor,
                   )
                   // Signature Nothing OS dot-matrix week indicator: White/Black for done, Red halo dot ONLY for active day
                   Box(
                     modifier = Modifier
                       .size(12.dp)
                       .clip(CircleShape)
-                      .background(if (isSelected) colors.successSoft else Color.Transparent),
+                      .background(haloColor),
                     contentAlignment = Alignment.Center,
                   ) {
                     Box(
                       modifier = Modifier
-                        .size(if (isSelected) 6.dp else 5.dp)
+                        .size(5.dp)
+                        .graphicsLayer {
+                          scaleX = dotScaleState.value
+                          scaleY = dotScaleState.value
+                        }
                         .clip(CircleShape)
                         .then(
                           when {
@@ -937,13 +969,17 @@ private fun DaySquareCard(
   }
   val progress by animateFloatAsState(
     targetValue = if (total > 0) done.toFloat() / total.toFloat() else 0f,
+    animationSpec = IronMotion.smoothSpring(),
     label = "sqProg",
   )
+  val cardInteractionSource = remember { MutableInteractionSource() }
+  val optionsInteractionSource = remember { MutableInteractionSource() }
 
   Column(
     modifier = modifier
+      .pressScale(cardInteractionSource, pressedScale = 0.98f)
       .spatialGlassCard(shape = RoundedCornerShape(32.dp))
-      .clickable { onOpen() }
+      .clickable(interactionSource = cardInteractionSource, indication = null) { onOpen() }
       .padding(horizontal = 20.dp, vertical = 20.dp),
     verticalArrangement = Arrangement.SpaceBetween,
   ) {
@@ -1011,8 +1047,9 @@ private fun DaySquareCard(
       Box(
         modifier = Modifier
           .size(34.dp)
+          .pressScale(optionsInteractionSource, pressedScale = 0.9f)
           .spatialGlassPill(shape = CircleShape)
-          .clickable { onOpenOptions() },
+          .clickable(interactionSource = optionsInteractionSource, indication = null) { onOpenOptions() },
         contentAlignment = Alignment.Center,
       ) {
         Icon(
@@ -1431,6 +1468,7 @@ fun DayExercisesContent(
   val completedExercises = localExercises.count { it.exercise.isCompleted }
   val dayProgress by animateFloatAsState(
     targetValue = if (totalExercises > 0) completedExercises.toFloat() / totalExercises.toFloat() else 0f,
+    animationSpec = IronMotion.smoothSpring(),
     label = "exScreenProg",
   )
 

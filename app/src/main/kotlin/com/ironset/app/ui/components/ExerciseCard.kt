@@ -2,9 +2,7 @@ package com.ironset.app.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -16,6 +14,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -71,8 +70,12 @@ import com.ironset.app.domain.model.WeightUnit
 import com.ironset.app.domain.util.SetTagType
 import com.ironset.app.domain.util.WorkoutLogic
 import com.ironset.app.domain.util.YouTubeUrlParser
+import com.ironset.app.ui.theme.IronMotion
 import com.ironset.app.ui.theme.IronSetTextStyles
 import com.ironset.app.ui.theme.IronSetThemeTokens
+import com.ironset.app.ui.theme.confirm
+import com.ironset.app.ui.theme.pressScale
+import com.ironset.app.ui.theme.tick
 
 /**
  * Notion-style animated strikethrough text:
@@ -90,12 +93,12 @@ fun NotionStrikeText(
 ) {
   val strikeProgressState = animateFloatAsState(
     targetValue = if (struck) 1f else 0f,
-    animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+    animationSpec = IronMotion.slowTween(),
     label = "notionStrikeLine",
   )
   val textColor by animateColorAsState(
     targetValue = if (struck) struckColor else activeColor,
-    animationSpec = tween(durationMillis = 260),
+    animationSpec = IronMotion.slowTween(),
     label = "notionStrikeColor",
   )
   var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
@@ -142,21 +145,33 @@ fun NotionCheckbox(
 ) {
   val colors = IronSetThemeTokens.colors
   val bgColor by animateColorAsState(
-    targetValue = if (checked) colors.surfaceElevated else Color.Transparent,
-    animationSpec = tween(220),
+    targetValue = if (checked) colors.successSoft else Color.Transparent,
+    animationSpec = IronMotion.standardTween(),
     label = "cbBg",
+  )
+  val borderColor by animateColorAsState(
+    targetValue = if (checked) colors.success.copy(alpha = 0.55f) else colors.borderStrong,
+    animationSpec = IronMotion.standardTween(),
+    label = "cbBorder",
+  )
+  val checkScaleState = animateFloatAsState(
+    targetValue = if (checked) 1f else 0.4f,
+    animationSpec = IronMotion.snappySpring(),
+    label = "cbCheckScale",
   )
   val checkAlphaState = animateFloatAsState(
     targetValue = if (checked) 1f else 0f,
-    animationSpec = tween(200),
+    animationSpec = IronMotion.fastTween(),
     label = "cbAlpha",
   )
+  val interactionSource = remember { MutableInteractionSource() }
 
   Box(
     modifier = modifier
       .size(36.dp)
+      .pressScale(interactionSource, pressedScale = 0.88f)
       .clip(RoundedCornerShape(9.dp))
-      .clickable { onCheckedChange(!checked) },
+      .clickable(interactionSource = interactionSource, indication = null) { onCheckedChange(!checked) },
     contentAlignment = Alignment.Center,
   ) {
     Box(
@@ -164,16 +179,20 @@ fun NotionCheckbox(
         .size(22.dp)
         .clip(RoundedCornerShape(6.dp))
         .background(bgColor)
-        .border(width = if (checked) 1.dp else 1.5.dp, color = colors.borderStrong, shape = RoundedCornerShape(6.dp)),
+        .border(width = 1.25.dp, color = borderColor, shape = RoundedCornerShape(6.dp)),
       contentAlignment = Alignment.Center,
     ) {
       Icon(
         imageVector = IronIcons.Check,
         contentDescription = contentDescription,
-        tint = colors.inkSecondary,
+        tint = colors.success,
         modifier = Modifier
           .size(13.dp)
-          .graphicsLayer { alpha = checkAlphaState.value },
+          .graphicsLayer {
+            alpha = checkAlphaState.value
+            scaleX = checkScaleState.value
+            scaleY = checkScaleState.value
+          },
       )
     }
   }
@@ -225,7 +244,7 @@ fun ExerciseCard(
       exercise.isCompleted -> colors.surfaceDoneRow
       else -> colors.surfaceCard
     },
-    animationSpec = tween(260),
+    animationSpec = IronMotion.slowTween(),
     label = "exCardBg",
   )
 
@@ -237,12 +256,13 @@ fun ExerciseCard(
       isExpanded && !exercise.isCompleted -> colors.borderSubtle
       else -> Color.Transparent
     },
+    animationSpec = IronMotion.slowTween(),
     label = "exCardBorder",
   )
 
   val metaColor by animateColorAsState(
     targetValue = if (exercise.isCompleted) colors.inkMuted else colors.inkSecondary,
-    animationSpec = tween(260),
+    animationSpec = IronMotion.slowTween(),
     label = "exMetaColor",
   )
 
@@ -314,7 +334,7 @@ fun ExerciseCard(
       NotionCheckbox(
         checked = exercise.isCompleted,
         onCheckedChange = { done ->
-          haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+          if (done) haptic.confirm() else haptic.tick()
           onToggleExerciseComplete(done)
         },
         contentDescription = if (exercise.isCompleted) "Mark ${exercise.name} incomplete" else "Mark ${exercise.name} done",
@@ -738,7 +758,7 @@ fun ExerciseCard(
               onToggleWarmup = { onToggleSetWarmup(set.id) },
               onUpdateMetrics = { wKg, reps -> onUpdateSetMetrics(set.id, wKg, reps) },
               onToggleDone = { checked ->
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                if (checked) haptic.confirm() else haptic.tick()
                 onToggleSetComplete(set, checked)
               },
             )
@@ -972,15 +992,25 @@ private fun CompactNoirInput(
   val colors = IronSetThemeTokens.colors
   val strikeProgressState = animateFloatAsState(
     targetValue = if (isCompleted) 1f else 0f,
-    animationSpec = tween(260),
+    animationSpec = IronMotion.slowTween(),
     label = "inputStrike",
+  )
+  val inputBg by animateColorAsState(
+    targetValue = if (isCompleted) colors.surfaceDoneRow else colors.surfaceElevated,
+    animationSpec = IronMotion.slowTween(),
+    label = "inputBg",
+  )
+  val inputTextColor by animateColorAsState(
+    targetValue = if (isCompleted) colors.inkMuted else colors.inkPrimary,
+    animationSpec = IronMotion.slowTween(),
+    label = "inputTextColor",
   )
 
   Box(
     modifier = modifier
       .height(34.dp)
       .clip(RoundedCornerShape(8.dp))
-      .background(if (isCompleted) colors.surfaceDoneRow else colors.surfaceElevated)
+      .background(inputBg)
       .drawWithContent {
         drawContent()
         val progress = strikeProgressState.value
@@ -1012,7 +1042,7 @@ private fun CompactNoirInput(
       onValueChange = onValueChange,
       singleLine = true,
       textStyle = IronSetTextStyles.TabularInput.copy(
-        color = if (isCompleted) colors.inkMuted else colors.inkPrimary,
+        color = inputTextColor,
         textAlign = TextAlign.Center,
       ),
       cursorBrush = SolidColor(colors.primary),
