@@ -1,16 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Ring-track groove with the accent → accentWarm sweep, echoing the in-app progress ring. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
             <corners android:radius="4dp" />
-            <solid android:color="#FF222226" />
+            <solid android:color="@color/ironset_ring_track" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
         <clip>
             <shape android:shape="rectangle">
                 <corners android:radius="4dp" />
-                <solid android:color="#FFFFFFFF" />
+                <gradient
+                    android:angle="0"
+                    android:endColor="@color/ironset_accent_warm"
+                    android:startColor="@color/ironset_accent"
+                    android:type="linear" />
             </shape>
         </clip>
     </item>

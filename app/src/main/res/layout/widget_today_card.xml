@@ -19,24 +19,27 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/widget_pill_bg"
+            android:fontFamily="@font/geist_semibold"
+            android:includeFontPadding="false"
             android:paddingStart="10dp"
-            android:paddingTop="4dp"
+            android:paddingTop="5dp"
             android:paddingEnd="10dp"
-            android:paddingBottom="4dp"
+            android:paddingBottom="5dp"
             android:text="● Today"
-            android:textColor="#FFFFFFFF"
-            android:textSize="11sp"
-            android:textStyle="bold" />
+            android:textColor="@color/ironset_ink_primary"
+            android:textSize="11sp" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:fontFamily="@font/geist_semibold"
             android:gravity="end"
-            android:text="IronSet"
-            android:textColor="#FF6B6B73"
-            android:textSize="11sp"
-            android:textStyle="bold" />
+            android:includeFontPadding="false"
+            android:letterSpacing="0.14"
+            android:text="IRONSET"
+            android:textColor="@color/ironset_ink_muted"
+            android:textSize="10sp" />
     </LinearLayout>
 
     <!-- Centerpiece: Day Name & Split Label -->
@@ -52,22 +55,26 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
+            android:fontFamily="@font/space_grotesk_bold"
+            android:includeFontPadding="false"
+            android:letterSpacing="-0.01"
             android:maxLines="1"
             android:text="Thursday"
-            android:textColor="#FFFFFFFF"
-            android:textSize="26sp"
-            android:textStyle="bold" />
+            android:textColor="@color/ironset_ink_primary"
+            android:textSize="28sp" />
 
         <TextView
             android:id="@+id/widget_split_label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="5dp"
             android:ellipsize="end"
+            android:fontFamily="@font/geist"
+            android:includeFontPadding="false"
             android:maxLines="2"
             android:text="Push B · Shoulders, Chest &amp; Triceps"
-            android:textColor="#FF9A9AA3"
-            android:textSize="12sp" />
+            android:textColor="@color/ironset_ink_secondary"
+            android:textSize="13sp" />
     </LinearLayout>
 
     <!-- Bottom Progress Bar & Status -->
@@ -75,7 +82,7 @@
         android:id="@+id/widget_progress"
         style="@android:style/Widget.ProgressBar.Horizontal"
         android:layout_width="match_parent"
-        android:layout_height="4dp"
+        android:layout_height="5dp"
         android:max="100"
         android:progress="50"
         android:progressDrawable="@drawable/widget_progress_bar" />
@@ -93,18 +100,21 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:ellipsize="end"
+            android:fontFamily="@font/geist_medium"
+            android:includeFontPadding="false"
             android:maxLines="1"
             android:text="0 of 6 exercises done"
-            android:textColor="#FF9A9AA3"
+            android:textColor="@color/ironset_ink_secondary"
             android:textSize="11sp" />
 
         <TextView
             android:id="@+id/widget_open_cta"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:fontFamily="@font/geist_semibold"
+            android:includeFontPadding="false"
             android:text="Train ›"
-            android:textColor="#FFFFFFFF"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:textColor="@color/ironset_accent"
+            android:textSize="12sp" />
     </LinearLayout>
 </LinearLayout>

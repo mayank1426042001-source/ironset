@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">IronSet</string>
-    <string name="widget_today_description">Minimal black card showing today\'s workout split and progress</string>
+    <string name="widget_today_description">Today\'s workout split, set progress and completion state at a glance</string>
 </resources>
