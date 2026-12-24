@@ -61,6 +61,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
@@ -168,18 +169,18 @@ fun NotionCheckbox(
 
   Box(
     modifier = modifier
-      .size(36.dp)
+      .size(44.dp)
       .pressScale(interactionSource, pressedScale = 0.88f)
-      .clip(RoundedCornerShape(9.dp))
+      .clip(RoundedCornerShape(10.dp))
       .clickable(interactionSource = interactionSource, indication = null) { onCheckedChange(!checked) },
     contentAlignment = Alignment.Center,
   ) {
     Box(
       modifier = Modifier
-        .size(22.dp)
-        .clip(RoundedCornerShape(6.dp))
+        .size(24.dp)
+        .clip(RoundedCornerShape(7.dp))
         .background(bgColor)
-        .border(width = 1.25.dp, color = borderColor, shape = RoundedCornerShape(6.dp)),
+        .border(width = 1.25.dp, color = borderColor, shape = RoundedCornerShape(7.dp)),
       contentAlignment = Alignment.Center,
     ) {
       Icon(
@@ -187,7 +188,7 @@ fun NotionCheckbox(
         contentDescription = contentDescription,
         tint = colors.success,
         modifier = Modifier
-          .size(13.dp)
+          .size(14.dp)
           .graphicsLayer {
             alpha = checkAlphaState.value
             scaleX = checkScaleState.value
@@ -230,6 +231,9 @@ fun ExerciseCard(
   onDragStart: () -> Unit,
   onDragDelta: (Float) -> Unit,
   onDragEnd: () -> Unit,
+  // First incomplete exercise of the day — gets the luminous border so the
+  // current lift is unmistakable while scanning the list mid-workout.
+  isCurrentExercise: Boolean = false,
   modifier: Modifier = Modifier,
 ) {
   val colors = IronSetThemeTokens.colors
@@ -242,6 +246,7 @@ fun ExerciseCard(
     targetValue = when {
       isDragging -> colors.surfaceElevated
       exercise.isCompleted -> colors.surfaceDoneRow
+      isCurrentExercise -> colors.glassLiftActiveBg
       else -> colors.surfaceCard
     },
     animationSpec = IronMotion.slowTween(),
@@ -253,6 +258,7 @@ fun ExerciseCard(
     targetValue = when {
       isDragging -> colors.primary
       hasSuperset && !exercise.isCompleted -> colors.success.copy(alpha = 0.5f)
+      isCurrentExercise && !exercise.isCompleted -> colors.success.copy(alpha = 0.45f)
       isExpanded && !exercise.isCompleted -> colors.borderSubtle
       else -> Color.Transparent
     },
@@ -278,11 +284,11 @@ fun ExerciseCard(
   Column(
     modifier = modifier
       .fillMaxWidth()
-      .clip(RoundedCornerShape(16.dp))
+      .clip(RoundedCornerShape(20.dp))
       .background(cardBg)
       .then(
         if (borderColor != Color.Transparent) {
-          Modifier.border(1.dp, borderColor, RoundedCornerShape(16.dp))
+          Modifier.border(1.dp, borderColor, RoundedCornerShape(20.dp))
         } else {
           Modifier
         },
@@ -299,13 +305,13 @@ fun ExerciseCard(
             onLongPressExercise()
           },
         )
-        .padding(start = 6.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+        .padding(start = 8.dp, end = 14.dp, top = 14.dp, bottom = 14.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
       // Subtle drag handle
       Box(
         modifier = Modifier
-          .size(width = 20.dp, height = 40.dp)
+          .size(width = 24.dp, height = 48.dp)
           .pointerInput(exercise.id) {
             detectDragGesturesAfterLongPress(
               onDragStart = {
@@ -340,7 +346,7 @@ fun ExerciseCard(
         contentDescription = if (exercise.isCompleted) "Mark ${exercise.name} incomplete" else "Mark ${exercise.name} done",
       )
 
-      Spacer(modifier = Modifier.width(6.dp))
+      Spacer(modifier = Modifier.width(4.dp))
 
       // Title with smooth sweeping Notion strikethrough + metadata + Superset & Double-Progression badges
       Column(modifier = Modifier.weight(1f)) {
@@ -366,13 +372,13 @@ fun ExerciseCard(
           NotionStrikeText(
             text = exercise.name,
             struck = exercise.isCompleted,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleLarge.copy(letterSpacing = (-0.3).sp),
             activeColor = colors.inkPrimary,
             struckColor = colors.inkMuted,
             modifier = Modifier.weight(1f, fill = false),
           )
         }
-        Spacer(modifier = Modifier.height(2.dp))
+        Spacer(modifier = Modifier.height(3.dp))
         val setsLabel = if (isDeloadWeek) "${item.deloadWorkingSetTarget()} deload" else "${exercise.targetSets}"
         val repRange = if (exercise.repRangeMin < exercise.repRangeMax) {
           "${exercise.repRangeMin}–${exercise.repRangeMax}"
@@ -383,6 +389,10 @@ fun ExerciseCard(
           add(exercise.muscleGroup)
           add("$setsLabel × $repRange")
           if (exercise.restSeconds > 0) add("${WorkoutLogic.formatRestChip(exercise.restSeconds)} rest")
+          // Live set progress so a collapsed card still reads at a glance
+          if (!exercise.isCompleted && item.completedSetsCount > 0 && item.workingSets.isNotEmpty()) {
+            add("${item.completedSetsCount}/${item.workingSets.size} sets")
+          }
         }
         Text(
           text = metaParts.joinToString(" · "),
@@ -428,7 +438,7 @@ fun ExerciseCard(
         imagePath = exercise.imagePath,
         videoUrl = exercise.videoUrl,
         isCompleted = exercise.isCompleted,
-        size = 44.dp,
+        size = 48.dp,
         modifier = Modifier.clickable {
           if (!hasCustomOrBundledPhoto && exercise.videoUrl.isNullOrBlank()) {
             onPickExerciseImage()
@@ -448,8 +458,8 @@ fun ExerciseCard(
       Column(
         modifier = Modifier
           .fillMaxWidth()
-          .padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+          .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
       ) {
         // Dedicated Exercise Image / Media Reference Slot
         val asyncMedia: Any? = remoteOrFile ?: ytThumb
@@ -458,7 +468,7 @@ fun ExerciseCard(
             modifier = Modifier
               .fillMaxWidth()
               .height(186.dp)
-              .clip(RoundedCornerShape(12.dp))
+              .clip(RoundedCornerShape(16.dp))
               .background(if (drawableRes != null) Color(0xFFFCFCFD) else colors.surfaceElevated)
               .clickable {
                 if (!exercise.videoUrl.isNullOrBlank() && !hasCustomOrBundledPhoto) {
@@ -547,11 +557,11 @@ fun ExerciseCard(
           Row(
             modifier = Modifier
               .fillMaxWidth()
-              .clip(RoundedCornerShape(12.dp))
+              .clip(RoundedCornerShape(16.dp))
               .background(colors.surfaceElevated)
-              .border(1.dp, colors.borderSubtle, RoundedCornerShape(12.dp))
+              .border(1.dp, colors.borderSubtle, RoundedCornerShape(16.dp))
               .clickable { onPickExerciseImage() }
-              .padding(horizontal = 12.dp, vertical = 11.dp),
+              .padding(horizontal = 14.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
           ) {
@@ -585,10 +595,10 @@ fun ExerciseCard(
           Row(
             modifier = Modifier
               .weight(1f)
-              .height(40.dp)
-              .clip(RoundedCornerShape(12.dp))
+              .height(44.dp)
+              .clip(RoundedCornerShape(14.dp))
               .background(colors.surfaceElevated)
-              .border(1.dp, colors.borderSubtle, RoundedCornerShape(12.dp))
+              .border(1.dp, colors.borderSubtle, RoundedCornerShape(14.dp))
               .clickable { onEditExercise() },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
@@ -610,10 +620,10 @@ fun ExerciseCard(
           Row(
             modifier = Modifier
               .weight(1f)
-              .height(40.dp)
-              .clip(RoundedCornerShape(12.dp))
+              .height(44.dp)
+              .clip(RoundedCornerShape(14.dp))
               .background(colors.dangerSoft)
-              .border(1.dp, colors.danger.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
+              .border(1.dp, colors.danger.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
               .clickable { onDeleteExercise() },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
@@ -642,10 +652,10 @@ fun ExerciseCard(
           if (exercise.restSeconds > 0) {
             Row(
               modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(10.dp))
                 .background(colors.surfaceElevated)
                 .clickable { onStartRestTimer() }
-                .padding(horizontal = 9.dp, vertical = 6.dp),
+                .padding(horizontal = 11.dp, vertical = 9.dp),
               verticalAlignment = Alignment.CenterVertically,
               horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
@@ -657,10 +667,10 @@ fun ExerciseCard(
           // Quick RIR cycler (0 -> 1 -> 2 -> 0)
           Box(
             modifier = Modifier
-              .clip(RoundedCornerShape(8.dp))
+              .clip(RoundedCornerShape(10.dp))
               .background(colors.surfaceElevated)
               .clickable { onUpdateRir((exercise.targetRir + 1) % 3) }
-              .padding(horizontal = 9.dp, vertical = 6.dp),
+              .padding(horizontal = 11.dp, vertical = 9.dp),
           ) {
             Text(
               text = "${exercise.targetRir} RIR",
@@ -672,10 +682,10 @@ fun ExerciseCard(
           // Superset / Giant-Set link cycler (Off -> SS A -> SS B -> SS C -> Off)
           Box(
             modifier = Modifier
-              .clip(RoundedCornerShape(8.dp))
+              .clip(RoundedCornerShape(10.dp))
               .background(if (hasSuperset) colors.successSoft else colors.surfaceElevated)
               .clickable { onCycleSupersetGroup() }
-              .padding(horizontal = 9.dp, vertical = 6.dp),
+              .padding(horizontal = 11.dp, vertical = 9.dp),
           ) {
             Text(
               text = if (hasSuperset) "SS ${exercise.supersetGroupId}" else "Superset",
@@ -690,10 +700,10 @@ fun ExerciseCard(
           if (!exercise.altName.isNullOrBlank()) {
             Row(
               modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(10.dp))
                 .background(colors.surfaceElevated)
                 .clickable { onSwapAlternative() }
-                .padding(horizontal = 9.dp, vertical = 6.dp),
+                .padding(horizontal = 11.dp, vertical = 9.dp),
               verticalAlignment = Alignment.CenterVertically,
               horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
@@ -720,20 +730,29 @@ fun ExerciseCard(
         }
 
         // Clean Set-by-Set Logger Matrix (with W for Warm-up & 1,2,3 for Working sets)
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // Column widths mirror SetLogRow exactly: badge 30 + 6 gap, weight 68, reps 56, check 44.
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
           Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+              .fillMaxWidth()
+              .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
           ) {
-            Text("Set", style = MaterialTheme.typography.labelSmall, color = colors.inkMuted, modifier = Modifier.width(30.dp))
-            Text("Prev", style = MaterialTheme.typography.labelSmall, color = colors.inkMuted, modifier = Modifier.weight(1f))
-            Text(weightUnit.label, style = MaterialTheme.typography.labelSmall, color = colors.inkMuted, textAlign = TextAlign.Center, modifier = Modifier.width(62.dp))
+            Text("SET", style = IronSetTextStyles.Eyebrow, color = colors.inkMuted, modifier = Modifier.width(36.dp))
+            Text("PREV", style = IronSetTextStyles.Eyebrow, color = colors.inkMuted, modifier = Modifier.weight(1f))
+            Text(weightUnit.label.uppercase(), style = IronSetTextStyles.Eyebrow, color = colors.inkMuted, textAlign = TextAlign.Center, modifier = Modifier.width(68.dp))
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Reps", style = MaterialTheme.typography.labelSmall, color = colors.inkMuted, textAlign = TextAlign.Center, modifier = Modifier.width(54.dp))
+            Text("REPS", style = IronSetTextStyles.Eyebrow, color = colors.inkMuted, textAlign = TextAlign.Center, modifier = Modifier.width(56.dp))
             Spacer(modifier = Modifier.width(8.dp))
-            Text("✓", style = MaterialTheme.typography.labelSmall, color = colors.inkMuted, textAlign = TextAlign.Center, modifier = Modifier.width(36.dp))
+            Text("✓", style = IronSetTextStyles.Eyebrow, color = colors.inkMuted, textAlign = TextAlign.Center, modifier = Modifier.width(44.dp))
           }
 
+          // The next set to perform — highlighted so it's findable at arm's length
+          val currentSetId = if (exercise.isCompleted) {
+            null
+          } else {
+            sets.firstOrNull { !it.isCompleted }?.id
+          }
           var workingCounter = 0
           sets.forEach { set ->
             val setTag = SetTagType.from(set.setType, set.isWarmup)
@@ -755,6 +774,7 @@ fun ExerciseCard(
               badgeText = displayBadge,
               defaultReps = if (set.isWarmup) exercise.repRangeMin else exercise.targetReps,
               weightUnit = weightUnit,
+              isCurrent = set.id == currentSetId,
               onToggleWarmup = { onToggleSetWarmup(set.id) },
               onUpdateMetrics = { wKg, reps -> onUpdateSetMetrics(set.id, wKg, reps) },
               onToggleDone = { checked ->
@@ -769,71 +789,71 @@ fun ExerciseCard(
         Row(
           modifier = Modifier.fillMaxWidth(),
           verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(6.dp),
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
           Row(
             modifier = Modifier
               .weight(1f)
-              .height(36.dp)
-              .clip(RoundedCornerShape(10.dp))
+              .height(44.dp)
+              .clip(RoundedCornerShape(12.dp))
               .background(colors.surfaceElevated)
               .clickable { onAddSet() },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
           ) {
-            Icon(IronIcons.Plus, contentDescription = null, tint = colors.inkSecondary, modifier = Modifier.size(13.dp))
-            Spacer(modifier = Modifier.width(4.dp))
-            Text("Set", style = MaterialTheme.typography.labelSmall, color = colors.inkPrimary)
+            Icon(IronIcons.Plus, contentDescription = null, tint = colors.inkSecondary, modifier = Modifier.size(14.dp))
+            Spacer(modifier = Modifier.width(5.dp))
+            Text("Set", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), color = colors.inkPrimary)
           }
 
           Box(
             modifier = Modifier
-              .height(36.dp)
-              .clip(RoundedCornerShape(10.dp))
+              .height(44.dp)
+              .clip(RoundedCornerShape(12.dp))
               .background(colors.surfaceElevated)
               .clickable { onAddWarmupSet() }
-              .padding(horizontal = 11.dp),
+              .padding(horizontal = 14.dp),
             contentAlignment = Alignment.Center,
           ) {
-            Text("+ W", style = MaterialTheme.typography.labelSmall, color = colors.inkSecondary)
+            Text("+ W", style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary)
           }
 
           if (sets.size > 1) {
             Box(
               modifier = Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .size(44.dp)
+                .clip(RoundedCornerShape(12.dp))
                 .background(colors.surfaceElevated)
                 .clickable { onRemoveSet(sets.last().id) },
               contentAlignment = Alignment.Center,
             ) {
-              Icon(IronIcons.Minus, contentDescription = "Remove last set", tint = colors.inkSecondary, modifier = Modifier.size(14.dp))
+              Icon(IronIcons.Minus, contentDescription = "Remove last set", tint = colors.inkSecondary, modifier = Modifier.size(15.dp))
             }
           }
 
           if (canMoveUp) {
             Box(
               modifier = Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .size(44.dp)
+                .clip(RoundedCornerShape(12.dp))
                 .background(colors.surfaceElevated)
                 .clickable { onMoveUp() },
               contentAlignment = Alignment.Center,
             ) {
-              Icon(IronIcons.ChevronUp, contentDescription = "Move up", tint = colors.inkSecondary, modifier = Modifier.size(15.dp))
+              Icon(IronIcons.ChevronUp, contentDescription = "Move up", tint = colors.inkSecondary, modifier = Modifier.size(16.dp))
             }
           }
 
           if (canMoveDown) {
             Box(
               modifier = Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .size(44.dp)
+                .clip(RoundedCornerShape(12.dp))
                 .background(colors.surfaceElevated)
                 .clickable { onMoveDown() },
               contentAlignment = Alignment.Center,
             ) {
-              Icon(IronIcons.ChevronDown, contentDescription = "Move down", tint = colors.inkSecondary, modifier = Modifier.size(15.dp))
+              Icon(IronIcons.ChevronDown, contentDescription = "Move down", tint = colors.inkSecondary, modifier = Modifier.size(16.dp))
             }
           }
         }
@@ -849,6 +869,7 @@ private fun SetLogRow(
   badgeText: String,
   defaultReps: Int,
   weightUnit: WeightUnit,
+  isCurrent: Boolean = false,
   onToggleWarmup: () -> Unit,
   onUpdateMetrics: (weightKg: Double?, reps: Int?) -> Unit,
   onToggleDone: (Boolean) -> Unit,
@@ -879,30 +900,53 @@ private fun SetLogRow(
     else -> "—"
   }
 
+  // Current set glows crimson-soft; completed sets recede onto the done-row
+  // surface; upcoming sets stay flat so the eye lands on "now" first.
+  val rowBg by animateColorAsState(
+    targetValue = when {
+      isCurrent -> colors.successSoft
+      set.isCompleted -> colors.surfaceDoneRow
+      else -> Color.Transparent
+    },
+    animationSpec = IronMotion.standardTween(),
+    label = "setRowBg",
+  )
+  val rowBorder by animateColorAsState(
+    targetValue = if (isCurrent) colors.success.copy(alpha = 0.4f) else Color.Transparent,
+    animationSpec = IronMotion.standardTween(),
+    label = "setRowBorder",
+  )
+
   Row(
-    modifier = Modifier.fillMaxWidth(),
+    modifier = Modifier
+      .fillMaxWidth()
+      .clip(RoundedCornerShape(14.dp))
+      .background(rowBg)
+      .border(1.dp, rowBorder, RoundedCornerShape(14.dp))
+      .padding(horizontal = 8.dp, vertical = 4.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     // Tappable Set Tag Badge: cycles Working (1,2,3) -> W (Warm-up) -> D (Dropset) -> F (Failure/AMRAP)
     Box(
       modifier = Modifier
-        .width(26.dp)
-        .height(26.dp)
-        .clip(RoundedCornerShape(7.dp))
+        .width(30.dp)
+        .height(30.dp)
+        .clip(RoundedCornerShape(9.dp))
         .background(
-          when (setTag) {
-            SetTagType.FAILURE -> colors.successSoft
-            SetTagType.DROPSET -> colors.surfaceElevated
-            SetTagType.WARMUP -> colors.surfaceElevated
-            SetTagType.WORKING -> Color.Transparent
+          when {
+            isCurrent -> colors.success
+            setTag == SetTagType.FAILURE -> colors.successSoft
+            setTag == SetTagType.DROPSET -> colors.surfaceElevated
+            setTag == SetTagType.WARMUP -> colors.surfaceElevated
+            else -> Color.Transparent
           },
         )
         .then(
-          if (setTag == SetTagType.FAILURE || setTag == SetTagType.DROPSET) {
+          if (!isCurrent && (setTag == SetTagType.FAILURE || setTag == SetTagType.DROPSET)) {
             Modifier.border(
               1.dp,
               if (setTag == SetTagType.FAILURE) colors.success.copy(alpha = 0.5f) else colors.borderStrong,
-              RoundedCornerShape(7.dp),
+              RoundedCornerShape(9.dp),
             )
           } else {
             Modifier
@@ -914,9 +958,15 @@ private fun SetLogRow(
       Text(
         text = badgeText,
         style = IronSetTextStyles.TabularSmall.copy(
-          fontWeight = if (setTag == SetTagType.FAILURE || setTag == SetTagType.DROPSET) FontWeight.Bold else FontWeight.Medium,
+          fontSize = 13.sp,
+          fontWeight = if (isCurrent || setTag == SetTagType.FAILURE || setTag == SetTagType.DROPSET) {
+            FontWeight.Bold
+          } else {
+            FontWeight.Medium
+          },
         ),
         color = when {
+          isCurrent -> colors.onSuccess
           set.isCompleted -> colors.inkMuted
           setTag == SetTagType.FAILURE -> colors.success
           setTag == SetTagType.DROPSET -> colors.inkPrimary
@@ -926,13 +976,13 @@ private fun SetLogRow(
       )
     }
 
-    Spacer(modifier = Modifier.width(4.dp))
+    Spacer(modifier = Modifier.width(6.dp))
 
     NotionStrikeText(
       text = prevText,
       struck = set.isCompleted,
-      style = IronSetTextStyles.TabularSmall,
-      activeColor = colors.inkMuted,
+      style = IronSetTextStyles.TabularSmall.copy(fontSize = 13.sp),
+      activeColor = if (isCurrent) colors.inkSecondary else colors.inkMuted,
       struckColor = colors.inkMuted.copy(alpha = 0.6f),
       maxLines = 1,
       modifier = Modifier.weight(1f),
@@ -950,7 +1000,7 @@ private fun SetLogRow(
         val repsVal = repsText.toIntOrNull()
         onUpdateMetrics(weightKg, repsVal)
       },
-      modifier = Modifier.width(62.dp),
+      modifier = Modifier.width(68.dp),
     )
 
     Spacer(modifier = Modifier.width(8.dp))
@@ -967,7 +1017,7 @@ private fun SetLogRow(
         val repsVal = filtered.toIntOrNull()
         onUpdateMetrics(weightKg, repsVal)
       },
-      modifier = Modifier.width(54.dp),
+      modifier = Modifier.width(56.dp),
     )
 
     Spacer(modifier = Modifier.width(8.dp))
@@ -1008,14 +1058,14 @@ private fun CompactNoirInput(
 
   Box(
     modifier = modifier
-      .height(34.dp)
-      .clip(RoundedCornerShape(8.dp))
+      .height(44.dp)
+      .clip(RoundedCornerShape(12.dp))
       .background(inputBg)
       .drawWithContent {
         drawContent()
         val progress = strikeProgressState.value
         if (progress > 0.01f) {
-          val pad = 12.dp.toPx()
+          val pad = 14.dp.toPx()
           val endX = pad + (size.width - pad * 2) * progress
           drawLine(
             color = colors.inkMuted,
@@ -1032,7 +1082,7 @@ private fun CompactNoirInput(
     if (value.isEmpty()) {
       Text(
         text = placeholder,
-        style = IronSetTextStyles.TabularInput,
+        style = IronSetTextStyles.TabularInputLarge,
         color = colors.inkMuted,
         textAlign = TextAlign.Center,
       )
@@ -1041,7 +1091,7 @@ private fun CompactNoirInput(
       value = value,
       onValueChange = onValueChange,
       singleLine = true,
-      textStyle = IronSetTextStyles.TabularInput.copy(
+      textStyle = IronSetTextStyles.TabularInputLarge.copy(
         color = inputTextColor,
         textAlign = TextAlign.Center,
       ),
