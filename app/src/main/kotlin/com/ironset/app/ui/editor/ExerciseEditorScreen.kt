@@ -258,8 +258,18 @@ fun ExerciseEditorContent(
       }
 
       if (uiState.isLoading) {
-        Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-          CircularProgressIndicator(color = colors.primary)
+        Column(
+          modifier = Modifier.weight(1f).fillMaxWidth(),
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = Arrangement.Center,
+        ) {
+          CircularProgressIndicator(color = colors.accent)
+          Spacer(modifier = Modifier.height(14.dp))
+          Text(
+            text = "Loading exercise…",
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.inkSecondary,
+          )
         }
       } else {
         Column(

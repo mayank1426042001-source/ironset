@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12+ splash: OLED black with the brand mark, no white flash and no
+  default launcher-icon fallback. Platform attrs only (no core-splashscreen
+  dependency); pre-31 devices keep the black windowBackground from values/.
+-->
+<resources>
+    <style name="Theme.IronSet" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:windowSplashScreenBackground">#000000</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_mark</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#000000</item>
+    </style>
+</resources>

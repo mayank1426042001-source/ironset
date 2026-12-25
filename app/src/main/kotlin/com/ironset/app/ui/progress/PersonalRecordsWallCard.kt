@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import com.ironset.app.domain.model.WeightUnit
 import com.ironset.app.domain.util.PersonalRecordSummary
 import com.ironset.app.domain.util.WorkoutLogic
+import com.ironset.app.ui.components.EmptyState
 import com.ironset.app.ui.components.IronIcons
 import com.ironset.app.ui.theme.IronSetTextStyles
 import com.ironset.app.ui.theme.IronSetThemeTokens
@@ -91,10 +92,11 @@ fun PersonalRecordsWallCard(
     }
 
     if (records.isEmpty()) {
-      Text(
-        text = "Check off weighted working sets to automatically track your all-time PRs and estimated 1RM records.",
-        style = MaterialTheme.typography.bodySmall,
-        color = colors.inkMuted,
+      EmptyState(
+        icon = IronIcons.Crown,
+        headline = "No PRs yet",
+        caption = "Check off weighted working sets to automatically track your all-time PRs and estimated 1RM records.",
+        compact = true,
       )
       return@Column
     }

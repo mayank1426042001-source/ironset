@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Dark-palette (NoirBlackPalette) mirrors of the Compose tokens in
+  ui/theme/Color.kt. See values/colors.xml for the light palette.
+-->
+<resources>
+    <color name="ironset_canvas">#FF000000</color>
+    <color name="ironset_surface_card">#FF111114</color>
+    <color name="ironset_border_subtle">#FF222227</color>
+    <color name="ironset_primary_soft">#FF1C1C20</color>
+    <color name="ironset_ink_primary">#FFFFFFFF</color>
+    <color name="ironset_ink_secondary">#FF9E9EA8</color>
+    <color name="ironset_ink_muted">#FF82828E</color>
+    <color name="ironset_accent">#FFFA114F</color>
+    <color name="ironset_accent_soft">#28FA114F</color>
+    <color name="ironset_accent_warm">#FFFF5E3A</color>
+    <color name="ironset_success">#FF30D158</color>
+    <color name="ironset_success_soft">#2930D158</color>
+    <color name="ironset_warning">#FFFFB340</color>
+    <color name="ironset_warning_soft">#29FFB340</color>
+    <color name="ironset_ring_track">#FF350814</color>
+</resources>
