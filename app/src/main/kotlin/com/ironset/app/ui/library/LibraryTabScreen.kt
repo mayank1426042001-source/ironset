@@ -59,6 +59,7 @@ import com.ironset.app.ui.components.EmptyState
 import com.ironset.app.ui.components.ExerciseImageResolver
 import com.ironset.app.ui.components.IronIcons
 import com.ironset.app.ui.components.SpatialAmbientBackdrop
+import com.ironset.app.ui.components.cardElevation
 import com.ironset.app.ui.components.spatialGlassPill
 import com.ironset.app.ui.home.WorkoutHomeViewModel
 import com.ironset.app.ui.theme.IronSetThemeTokens
@@ -278,6 +279,7 @@ private fun LibraryTabRow(
   Row(
     modifier = Modifier
       .fillMaxWidth()
+      .cardElevation(shape = RoundedCornerShape(18.dp))
       .clip(RoundedCornerShape(18.dp))
       .background(colors.surfaceCard)
       .border(1.dp, colors.borderSubtle, RoundedCornerShape(18.dp))

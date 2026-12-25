@@ -71,6 +71,7 @@ fun ExerciseLibrarySheet(
 
   ModalBottomSheet(
     onDismissRequest = onDismiss,
+    modifier = Modifier.sheetElevation(),
     sheetState = sheetState,
     containerColor = colors.surfaceCard,
     contentColor = colors.inkPrimary,

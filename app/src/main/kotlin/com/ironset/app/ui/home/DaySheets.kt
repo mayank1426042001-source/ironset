@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.ironset.app.data.local.entity.DayWithExercises
 import com.ironset.app.ui.auth.CleanInputField
 import com.ironset.app.ui.components.IronIcons
+import com.ironset.app.ui.components.sheetElevation
 import com.ironset.app.ui.theme.IronSetThemeTokens
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -75,6 +76,7 @@ fun DayOptionsSheet(
 
   ModalBottomSheet(
     onDismissRequest = onDismiss,
+    modifier = Modifier.sheetElevation(),
     sheetState = sheetState,
     containerColor = colors.surfaceCard,
     contentColor = colors.inkPrimary,

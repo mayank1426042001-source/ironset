@@ -100,8 +100,11 @@ import com.ironset.app.system.WorkoutSessionController
 import com.ironset.app.ui.components.ExerciseCard
 import com.ironset.app.ui.components.ExerciseLibrarySheet
 import com.ironset.app.ui.components.IronIcons
+import com.ironset.app.ui.components.PrCelebrationOverlay
 import com.ironset.app.ui.components.RestTimerDock
 import com.ironset.app.ui.components.SpatialAmbientBackdrop
+import com.ironset.app.ui.components.cardElevation
+import com.ironset.app.ui.components.sheetElevation
 import com.ironset.app.ui.components.spatialGlassPill
 import com.ironset.app.ui.theme.IronMotion
 import com.ironset.app.ui.theme.IronSetTextStyles
@@ -136,6 +139,7 @@ fun UnifiedWorkoutScreen(
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val completedSummary by viewModel.completedSessionSummary.collectAsStateWithLifecycle()
+  val prCelebration by viewModel.prCelebration.collectAsStateWithLifecycle()
   val context = LocalContext.current
   val snackbarHostState = remember { SnackbarHostState() }
   var pendingPhotoExerciseId by remember { mutableStateOf<Long?>(null) }
@@ -225,6 +229,13 @@ fun UnifiedWorkoutScreen(
     onResetDay = { dayId -> viewModel.resetDayForNextWeek(dayId) },
     onLoadSampleSplit = viewModel::loadSampleSplit,
     onOpenVideoUrl = { url -> openTutorialUrlSafe(context, url) },
+  )
+
+  // Non-modal: only the celebration card consumes touches, logging continues under it.
+  PrCelebrationOverlay(
+    event = prCelebration,
+    weightUnit = uiState.weightUnit,
+    onDismiss = viewModel::dismissPrCelebration,
   )
 
   completedSummary?.let { summary ->
@@ -550,6 +561,7 @@ private fun UnifiedWorkoutContent(
               Row(
                 modifier = Modifier
                   .fillMaxWidth()
+                  .cardElevation(shape = RoundedCornerShape(14.dp), elevation = 4.dp)
                   .clip(RoundedCornerShape(14.dp))
                   .background(colors.surfaceCard)
                   .border(1.dp, colors.borderSubtle, RoundedCornerShape(14.dp))
@@ -585,6 +597,7 @@ private fun UnifiedWorkoutContent(
               Column(
                 modifier = Modifier
                   .fillMaxWidth()
+                  .cardElevation(shape = RoundedCornerShape(24.dp))
                   .clip(RoundedCornerShape(24.dp))
                   .background(colors.surfaceCard)
                   .border(1.dp, colors.borderSubtle, RoundedCornerShape(24.dp))
@@ -661,6 +674,7 @@ private fun UnifiedWorkoutContent(
               Column(
                 modifier = Modifier
                   .fillMaxWidth()
+                  .cardElevation(shape = RoundedCornerShape(24.dp))
                   .clip(RoundedCornerShape(24.dp))
                   .background(colors.surfaceCard)
                   .border(1.dp, colors.borderSubtle, RoundedCornerShape(24.dp))
@@ -1272,6 +1286,7 @@ private fun UnifiedWorkoutContent(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
       onDismissRequest = { holdActionExercise = null },
+      modifier = Modifier.sheetElevation(),
       sheetState = sheetState,
       containerColor = colors.sheetSurface,
       contentColor = colors.inkPrimary,

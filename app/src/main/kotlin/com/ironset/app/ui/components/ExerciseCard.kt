@@ -284,6 +284,11 @@ fun ExerciseCard(
   Column(
     modifier = modifier
       .fillMaxWidth()
+      // Light-theme depth; lifts higher while dragging. No-op in dark.
+      .cardElevation(
+        shape = RoundedCornerShape(20.dp),
+        elevation = if (isDragging) 12.dp else 6.dp,
+      )
       .clip(RoundedCornerShape(20.dp))
       .background(cardBg)
       .then(

@@ -46,8 +46,21 @@ data class IronSetColors(
   // Photo-overlay scrim + content on top of it (black/white in both themes; alpha applied at call site)
   val scrim: Color,
   val onScrim: Color,
-  // Shadow tint base for glass chrome (alpha applied at call site)
+  // Shadow tint base for dark glass chrome (alpha applied at call site)
   val shadowInk: Color,
+  // Light-theme elevation shadows: ambient (soft halo) + spot (directional)
+  // color pairs per layer, tinted cool slate-blue so they read as depth on the
+  // off-white canvas instead of dirty gray. Strength grows with layer height:
+  // pill < card < nav < sheet. Transparent in dark, where the glass rim and
+  // surface steps already carry depth — dark rendering is unchanged.
+  val pillShadowAmbient: Color,
+  val pillShadowSpot: Color,
+  val cardShadowAmbient: Color,
+  val cardShadowSpot: Color,
+  val navShadowAmbient: Color,
+  val navShadowSpot: Color,
+  val sheetShadowAmbient: Color,
+  val sheetShadowSpot: Color,
   // Liquid Glass & Floating Capsule Tokens
   val glassCardStart: Color,
   val glassCardEnd: Color,
@@ -110,6 +123,16 @@ val NoirBlackPalette = IronSetColors(
   scrim = Color(0xFF000000),
   onScrim = Color(0xFFFFFFFF),
   shadowInk = Color(0xFF000000),
+  // Elevation shadows are a light-theme system; dark stays shadow-free here
+  // (the nav capsule keeps its own shadowInk shadow over scrolling content).
+  pillShadowAmbient = Color.Transparent,
+  pillShadowSpot = Color.Transparent,
+  cardShadowAmbient = Color.Transparent,
+  cardShadowSpot = Color.Transparent,
+  navShadowAmbient = Color.Transparent,
+  navShadowSpot = Color.Transparent,
+  sheetShadowAmbient = Color.Transparent,
+  sheetShadowSpot = Color.Transparent,
   // Liquid-glass floating chrome & cards
   glassCardStart = Color(0x14FFFFFF),
   glassCardEnd = Color(0x05FFFFFF),
@@ -178,6 +201,16 @@ val MinimalLightPalette = IronSetColors(
   scrim = Color(0xFF000000),
   onScrim = Color(0xFFFFFFFF),
   shadowInk = Color(0xFF0A0A0D),
+  // Cool slate-blue tint (#33415C) at layer-scaled alphas: ambient ~9-15%,
+  // spot ~14-25% from pill up to sheet.
+  pillShadowAmbient = Color(0x1733415C),
+  pillShadowSpot = Color(0x2433415C),
+  cardShadowAmbient = Color(0x1A33415C),
+  cardShadowSpot = Color(0x2933415C),
+  navShadowAmbient = Color(0x2133415C),
+  navShadowSpot = Color(0x3833415C),
+  sheetShadowAmbient = Color(0x2633415C),
+  sheetShadowSpot = Color(0x4033415C),
   glassCardStart = Color(0xFAFFFFFF),
   glassCardEnd = Color(0xEEFFFFFF),
   glassRimBright = Color(0xFFFFFFFF),

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -55,6 +54,8 @@ import com.ironset.app.domain.model.WeightUnit
 import com.ironset.app.domain.util.WorkoutLogic
 import com.ironset.app.ui.auth.CleanInputField
 import com.ironset.app.ui.components.IronIcons
+import com.ironset.app.ui.components.cardElevation
+import com.ironset.app.ui.components.sheetElevation
 import com.ironset.app.ui.theme.IronSetTextStyles
 import com.ironset.app.ui.theme.IronSetThemeTokens
 import java.io.File
@@ -85,6 +86,7 @@ fun BodyMeasurementsCard(
   Column(
     modifier = modifier
       .fillMaxWidth()
+      .cardElevation(shape = RoundedCornerShape(18.dp))
       .clip(RoundedCornerShape(18.dp))
       .background(colors.surfaceCard)
       .border(1.dp, colors.borderSubtle, RoundedCornerShape(18.dp))
@@ -222,6 +224,7 @@ private fun LogMeasurementSheet(
 
   ModalBottomSheet(
     onDismissRequest = onDismiss,
+    modifier = Modifier.sheetElevation(),
     sheetState = sheetState,
     containerColor = colors.surfaceCard,
     contentColor = colors.inkPrimary,
@@ -364,6 +367,7 @@ fun ProgressPhotosTimelineCard(
   Column(
     modifier = modifier
       .fillMaxWidth()
+      .cardElevation(shape = RoundedCornerShape(18.dp))
       .clip(RoundedCornerShape(18.dp))
       .background(colors.surfaceCard)
       .border(1.dp, colors.borderSubtle, RoundedCornerShape(18.dp))
@@ -540,6 +544,7 @@ private fun BeforeAfterCompareSheet(
 
   ModalBottomSheet(
     onDismissRequest = onDismiss,
+    modifier = Modifier.sheetElevation(),
     sheetState = sheetState,
     containerColor = colors.surfaceCard,
     contentColor = colors.inkPrimary,

@@ -38,6 +38,16 @@ data class DetectedPr(
   val estimated1RmKg: Double,
 )
 
+/**
+ * One-shot celebration event for a freshly detected PR. [id] increments per
+ * event so the UI restarts its animation even for an identical repeat PR,
+ * and so a stale auto-dismiss can't clear a newer celebration.
+ */
+data class PrCelebrationEvent(
+  val id: Long,
+  val pr: DetectedPr,
+)
+
 data class PersonalRecordSummary(
   val exerciseName: String,
   val muscleGroup: String,

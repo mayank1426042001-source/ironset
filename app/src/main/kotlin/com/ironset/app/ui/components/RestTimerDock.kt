@@ -129,6 +129,7 @@ fun RestTimerDock(
       modifier = Modifier
         .fillMaxWidth()
         .padding(horizontal = 16.dp, vertical = 10.dp)
+        .cardElevation(shape = RoundedCornerShape(16.dp), elevation = 10.dp)
         .clip(RoundedCornerShape(16.dp))
         .background(colors.surfaceElevated)
         .border(1.dp, colors.borderSubtle, RoundedCornerShape(16.dp))
