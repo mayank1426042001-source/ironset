@@ -3,10 +3,16 @@ package com.ironset.app.ui.progress
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +41,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,19 +49,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ironset.app.data.local.entity.DailyHabitEntity
 import com.ironset.app.data.local.entity.ExerciseProgressLogEntity
@@ -68,11 +80,16 @@ import com.ironset.app.ui.components.IronIcons
 import com.ironset.app.ui.components.NotionCheckbox
 import com.ironset.app.ui.components.NotionStrikeText
 import com.ironset.app.ui.components.SpatialAmbientBackdrop
+import com.ironset.app.ui.components.cardElevation
 import com.ironset.app.ui.components.spatialGlassPill
+import com.ironset.app.ui.theme.IronMotion
 import com.ironset.app.ui.theme.IronSetTextStyles
 import com.ironset.app.ui.theme.IronSetTheme
 import com.ironset.app.ui.theme.IronSetThemeTokens
+import com.ironset.app.ui.theme.tick
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 enum class ProgressSectionFilter(val title: String, val subtitle: String) {
   ALL("Progress", "Consistency, strength & daily fuel"),
@@ -262,6 +279,13 @@ fun ProgressScreenContent(
               onSelectExercise = onSelectExercise,
             )
           }
+
+          // Long-range (26-week) intensity view, after the strength curve:
+          // the 8-week streak card up top answers "am I on it now", this
+          // answers "how has the half-year actually looked".
+          item(key = "consistency_heatmap", contentType = "consistency_heatmap") {
+            ConsistencyHeatmapCard(workoutLogs = uiState.workoutLogs)
+          }
         }
 
         // 5. Body Measurements
@@ -351,6 +375,7 @@ private fun DailyFuelCard(
   Column(
     modifier = Modifier
       .fillMaxWidth()
+      .cardElevation(shape = RoundedCornerShape(18.dp))
       .clip(RoundedCornerShape(18.dp))
       .background(colors.surfaceCard)
       .border(1.dp, colors.borderSubtle, RoundedCornerShape(18.dp))
@@ -465,6 +490,7 @@ private fun ConsistencyCard(
   Column(
     modifier = Modifier
       .fillMaxWidth()
+      .cardElevation(shape = RoundedCornerShape(18.dp))
       .clip(RoundedCornerShape(18.dp))
       .background(colors.surfaceCard)
       .border(1.dp, colors.borderSubtle, RoundedCornerShape(18.dp))
@@ -546,6 +572,7 @@ private fun StrengthChartCard(
   Column(
     modifier = Modifier
       .fillMaxWidth()
+      .cardElevation(shape = RoundedCornerShape(18.dp))
       .clip(RoundedCornerShape(18.dp))
       .background(colors.surfaceCard)
       .border(1.dp, colors.borderSubtle, RoundedCornerShape(18.dp))
@@ -614,65 +641,221 @@ private fun StrengthChartCard(
 
       Spacer(modifier = Modifier.height(14.dp))
 
-      // Crisp Minimal Monochrome Chart (cached geometry in Draw phase)
-      val values = remember(history, weightUnit) {
-        history.map { WorkoutLogic.kgToDisplay(it.topWeightKg, weightUnit).toFloat() }
-      }
-      val lineColor = colors.primary
-      val gridColor = colors.divider
-      val dotInner = colors.canvas
-
-      Spacer(
-        modifier = Modifier
-          .fillMaxWidth()
-          .height(110.dp)
-          .drawWithCache {
-            val padX = 12.dp.toPx()
-            val padY = 12.dp.toPx()
-            val w = size.width - padX * 2
-            val h = size.height - padY * 2
-            val gridStrokePx = 1.dp.toPx()
-            val lineStroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-            val outerRadius = 4.dp.toPx()
-            val innerRadius = 1.8.dp.toPx()
-
-            val minV = values.minOrNull() ?: 0f
-            val maxV = values.maxOrNull() ?: 1f
-            val span = (maxV - minV).takeIf { it > 0.1f } ?: 1f
-
-            val pts = values.mapIndexed { idx, v ->
-              val x = if (values.size == 1) padX + w / 2f else padX + w * (idx.toFloat() / (values.size - 1))
-              val y = if (values.size == 1) padY + h / 2f else padY + h * (1f - (v - minV) / span)
-              Offset(x, y)
-            }
-
-            val path = if (pts.size >= 2) {
-              Path().apply {
-                moveTo(pts.first().x, pts.first().y)
-                for (i in 1 until pts.size) {
-                  lineTo(pts[i].x, pts[i].y)
-                }
-              }
-            } else null
-
-            onDrawBehind {
-              for (i in 0..2) {
-                val gy = padY + (h * i / 2f)
-                drawLine(gridColor, Offset(padX, gy), Offset(size.width - padX, gy), strokeWidth = gridStrokePx)
-              }
-              if (path != null) {
-                drawPath(path, color = lineColor, style = lineStroke)
-              }
-              for (i in pts.indices) {
-                val p = pts[i]
-                drawCircle(color = lineColor, radius = outerRadius, center = p)
-                drawCircle(color = dotInner, radius = innerRadius, center = p)
-              }
-            }
-          },
+      StrengthCurveChart(
+        history = history,
+        weightUnit = weightUnit,
+        exerciseName = selectedExercise,
       )
     }
   }
+}
+
+/**
+ * Single-series strength curve: primary-ink line over an accent gradient
+ * fill, animated draw-on (left-to-right reveal) when the exercise changes,
+ * and touch scrubbing — tap or horizontal drag selects the nearest point,
+ * with a callout, dashed guide, highlighted point, and a haptic tick per
+ * index change. Horizontal-drag detection keeps vertical scroll untouched.
+ */
+@Composable
+private fun StrengthCurveChart(
+  history: List<ExerciseProgressLogEntity>,
+  weightUnit: WeightUnit,
+  exerciseName: String?,
+) {
+  val colors = IronSetThemeTokens.colors
+  val haptics = LocalHapticFeedback.current
+
+  val values = remember(history, weightUnit) {
+    history.map { WorkoutLogic.kgToDisplay(it.topWeightKg, weightUnit).toFloat() }
+  }
+  // Keyed by exercise so switching chips replays the draw-on and clears scrub.
+  val chartKey = exerciseName ?: history.firstOrNull()?.exerciseName
+  val drawProgress = remember(chartKey) { Animatable(0f) }
+  LaunchedEffect(chartKey) {
+    drawProgress.snapTo(0f)
+    drawProgress.animateTo(1f, animationSpec = IronMotion.smoothSpring())
+  }
+  val selectedIndexState = remember(chartKey) { mutableStateOf<Int?>(null) }
+  val selectedIndex = selectedIndexState.value?.takeIf { it in history.indices }
+  val selected = selectedIndex?.let { history[it] }
+
+  val dateFormatter = remember { DateTimeFormatter.ofPattern("d MMM yyyy", Locale.US) }
+  fun formatDate(iso: String): String =
+    runCatching { LocalDate.parse(iso).format(dateFormatter) }.getOrDefault(iso)
+
+  // Fixed-height callout row so scrubbing never shifts the layout.
+  Row(
+    modifier = Modifier.fillMaxWidth().height(22.dp),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    if (selected != null) {
+      Text(
+        text = "${WorkoutLogic.formatWeightWithUnit(selected.topWeightKg, weightUnit)} × ${selected.topReps}" +
+          "  ·  1RM ${WorkoutLogic.formatWeightWithUnit(selected.estimated1RmKg, weightUnit)}",
+        style = IronSetTextStyles.TabularSmall.copy(fontWeight = FontWeight.Bold),
+        color = colors.accent,
+        maxLines = 1,
+      )
+      Text(
+        text = formatDate(selected.dateIso),
+        style = IronSetTextStyles.TabularSmall,
+        color = colors.inkSecondary,
+        maxLines = 1,
+      )
+    } else {
+      Text(
+        text = "Drag across the chart to inspect",
+        style = MaterialTheme.typography.labelSmall,
+        color = colors.inkMuted,
+        maxLines = 1,
+      )
+    }
+  }
+
+  Spacer(modifier = Modifier.height(6.dp))
+
+  val lineColor = colors.primary
+  val fillColor = colors.accent
+  val gridColor = colors.divider
+  val dotInner = colors.canvas
+
+  Canvas(
+    modifier = Modifier
+      .fillMaxWidth()
+      .height(110.dp)
+      .pointerInput(values) {
+        detectTapGestures(
+          onTap = { offset ->
+            val index = nearestPointIndex(offset.x, size.width.toFloat(), 12.dp.toPx(), values.size)
+            if (index != null && selectedIndexState.value != index) {
+              selectedIndexState.value = index
+              haptics.tick()
+            }
+          },
+        )
+      }
+      .pointerInput(values) {
+        fun selectAt(x: Float) {
+          val index = nearestPointIndex(x, size.width.toFloat(), 12.dp.toPx(), values.size)
+          if (index != null && selectedIndexState.value != index) {
+            selectedIndexState.value = index
+            haptics.tick()
+          }
+        }
+        detectHorizontalDragGestures(
+          onDragStart = { offset -> selectAt(offset.x) },
+          onHorizontalDrag = { change, _ ->
+            change.consume()
+            selectAt(change.position.x)
+          },
+        )
+      },
+  ) {
+    val padX = 12.dp.toPx()
+    val padY = 12.dp.toPx()
+    val w = size.width - padX * 2
+    val h = size.height - padY * 2
+    val baselineY = padY + h
+    val gridStrokePx = 1.dp.toPx()
+    val lineStroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+    val outerRadius = 4.dp.toPx()
+    val innerRadius = 1.8.dp.toPx()
+
+    val minV = values.minOrNull() ?: 0f
+    val maxV = values.maxOrNull() ?: 1f
+    val span = (maxV - minV).takeIf { it > 0.1f } ?: 1f
+
+    val pts = values.mapIndexed { idx, v ->
+      val x = if (values.size == 1) padX + w / 2f else padX + w * (idx.toFloat() / (values.size - 1))
+      val y = if (values.size == 1) padY + h / 2f else padY + h * (1f - (v - minV) / span)
+      Offset(x, y)
+    }
+
+    for (i in 0..2) {
+      val gy = padY + (h * i / 2f)
+      drawLine(gridColor, Offset(padX, gy), Offset(size.width - padX, gy), strokeWidth = gridStrokePx)
+    }
+
+    // Draw-on: reveal fill, line, and dots left-to-right with progress.
+    val revealRight = padX + w * drawProgress.value.coerceIn(0f, 1f)
+    clipRect(left = 0f, top = 0f, right = revealRight, bottom = size.height) {
+      if (pts.size >= 2) {
+        val fillPath = Path().apply {
+          moveTo(pts.first().x, pts.first().y)
+          for (i in 1 until pts.size) {
+            lineTo(pts[i].x, pts[i].y)
+          }
+          lineTo(pts.last().x, baselineY)
+          lineTo(pts.first().x, baselineY)
+          close()
+        }
+        drawPath(
+          path = fillPath,
+          brush = Brush.verticalGradient(
+            colors = listOf(fillColor.copy(alpha = 0.28f), fillColor.copy(alpha = 0f)),
+            startY = padY,
+            endY = baselineY,
+          ),
+        )
+        val linePath = Path().apply {
+          moveTo(pts.first().x, pts.first().y)
+          for (i in 1 until pts.size) {
+            lineTo(pts[i].x, pts[i].y)
+          }
+        }
+        drawPath(linePath, color = lineColor, style = lineStroke)
+      }
+      for (p in pts) {
+        drawCircle(color = lineColor, radius = outerRadius, center = p)
+        drawCircle(color = dotInner, radius = innerRadius, center = p)
+      }
+    }
+
+    // Scrub guide + highlighted point, above the reveal clip.
+    if (selectedIndex != null && selectedIndex in pts.indices) {
+      val p = pts[selectedIndex]
+      drawLine(
+        color = fillColor.copy(alpha = 0.55f),
+        start = Offset(p.x, padY),
+        end = Offset(p.x, baselineY),
+        strokeWidth = 1.dp.toPx(),
+        pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())),
+      )
+      drawCircle(color = fillColor.copy(alpha = 0.22f), radius = 10.dp.toPx(), center = p)
+      drawCircle(color = fillColor, radius = 5.dp.toPx(), center = p)
+      drawCircle(color = dotInner, radius = 2.dp.toPx(), center = p)
+    }
+  }
+
+  if (history.size >= 2) {
+    Spacer(modifier = Modifier.height(6.dp))
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      Text(
+        text = formatDate(history.first().dateIso),
+        style = IronSetTextStyles.TabularSmall.copy(fontSize = 10.sp),
+        color = colors.inkMuted,
+      )
+      Text(
+        text = formatDate(history.last().dateIso),
+        style = IronSetTextStyles.TabularSmall.copy(fontSize = 10.sp),
+        color = colors.inkMuted,
+      )
+    }
+  }
+}
+
+/** Nearest chart point index for an x position, or null when there is no data. */
+private fun nearestPointIndex(x: Float, widthPx: Float, padPx: Float, count: Int): Int? {
+  if (count == 0) return null
+  if (count == 1) return 0
+  val w = (widthPx - padPx * 2).coerceAtLeast(1f)
+  val fraction = ((x - padPx) / w).coerceIn(0f, 1f)
+  return (fraction * (count - 1) + 0.5f).toInt().coerceIn(0, count - 1)
 }
 
 @Composable
@@ -681,6 +864,7 @@ private fun MuscleVolumeCard(stats: List<MuscleVolumeStat>) {
   Column(
     modifier = Modifier
       .fillMaxWidth()
+      .cardElevation(shape = RoundedCornerShape(18.dp))
       .clip(RoundedCornerShape(18.dp))
       .background(colors.surfaceCard)
       .border(1.dp, colors.borderSubtle, RoundedCornerShape(18.dp))
@@ -696,8 +880,21 @@ private fun MuscleVolumeCard(stats: List<MuscleVolumeStat>) {
       Text("10–20 target", style = MaterialTheme.typography.labelSmall, color = colors.inkMuted)
     }
 
-    stats.forEach { stat ->
+    // Bars grow in staggered on entry, then track ratio changes smoothly.
+    var barsEntered by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { barsEntered = true }
+
+    stats.forEachIndexed { index, stat ->
       val ratio = if (stat.plannedSets > 0) (stat.completedSets.toFloat() / stat.plannedSets.toFloat()).coerceIn(0f, 1f) else 0f
+      val animatedRatio by animateFloatAsState(
+        targetValue = if (barsEntered) ratio else 0f,
+        animationSpec = tween(
+          durationMillis = 520,
+          delayMillis = index * 45,
+          easing = FastOutSlowInEasing,
+        ),
+        label = "muscleVolumeBar",
+      )
       val inSweetSpot = stat.completedSets in 10..20
       // Same categorical hue as the body map; full saturation in the sweet spot.
       val groupColor = colors.musclePalette[muscleGroupPaletteIndex(stat.muscleGroup)]
@@ -722,7 +919,7 @@ private fun MuscleVolumeCard(stats: List<MuscleVolumeStat>) {
         ) {
           Box(
             modifier = Modifier
-              .fillMaxWidth(ratio)
+              .fillMaxWidth(animatedRatio.coerceIn(0f, 1f))
               .height(4.dp)
               .clip(CircleShape)
               .background(if (inSweetSpot) groupColor else groupColor.copy(alpha = 0.55f)),

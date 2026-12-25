@@ -33,12 +33,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ironset.app.ui.components.cardElevation
 import com.ironset.app.ui.theme.IronSetTextStyles
 import com.ironset.app.ui.theme.IronSetThemeTokens
 
@@ -89,6 +89,7 @@ fun MuscleBodyMapCard(
   Column(
     modifier = modifier
       .fillMaxWidth()
+      .cardElevation(shape = RoundedCornerShape(18.dp))
       .clip(RoundedCornerShape(18.dp))
       .background(colors.surfaceCard)
       .border(1.dp, colors.borderSubtle, RoundedCornerShape(18.dp))

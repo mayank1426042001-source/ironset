@@ -55,8 +55,8 @@ fun Modifier.spatialGlassCard(
     this.shadow(
       elevation = lightShadowElevation,
       shape = shape,
-      ambientColor = colors.shadowInk.copy(alpha = 0.086f),
-      spotColor = colors.shadowInk.copy(alpha = 0.118f),
+      ambientColor = colors.cardShadowAmbient,
+      spotColor = colors.cardShadowSpot,
     )
   } else {
     this
@@ -95,8 +95,8 @@ fun Modifier.spatialGlassPill(
     this.shadow(
       elevation = 4.dp,
       shape = shape,
-      ambientColor = colors.shadowInk.copy(alpha = 0.078f),
-      spotColor = colors.shadowInk.copy(alpha = 0.110f),
+      ambientColor = colors.pillShadowAmbient,
+      spotColor = colors.pillShadowSpot,
     )
   } else {
     this
@@ -125,10 +125,10 @@ fun Modifier.liquidGlassNavBar(
 
   val base = if (!colors.isDark) {
     this.shadow(
-      elevation = 12.dp,
+      elevation = 14.dp,
       shape = shape,
-      ambientColor = colors.shadowInk.copy(alpha = 0.102f),
-      spotColor = colors.shadowInk.copy(alpha = 0.149f),
+      ambientColor = colors.navShadowAmbient,
+      spotColor = colors.navShadowSpot,
     )
   } else {
     this.shadow(
@@ -143,4 +143,49 @@ fun Modifier.liquidGlassNavBar(
     .clip(shape)
     .background(colors.navBarBg, shape)
     .border(width = 1.dp, brush = rimBrush, shape = shape)
+}
+
+/**
+ * Light-theme elevation for hand-rolled card surfaces (surfaceCard fill +
+ * borderSubtle hairline) that don't go through [spatialGlassCard]. Place
+ * before clip/background in the modifier chain so the shadow casts from the
+ * card's outline. No-op in dark, where surface steps carry the depth.
+ */
+fun Modifier.cardElevation(
+  shape: Shape,
+  elevation: Dp = 6.dp,
+): Modifier = composed {
+  val colors = IronSetThemeTokens.colors
+  if (!colors.isDark && elevation > 0.dp) {
+    this.shadow(
+      elevation = elevation,
+      shape = shape,
+      ambientColor = colors.cardShadowAmbient,
+      spotColor = colors.cardShadowSpot,
+    )
+  } else {
+    this
+  }
+}
+
+/**
+ * Light-theme elevation for bottom sheets — the top layer, so the deepest
+ * shadow in the system. Default shape matches the ModalBottomSheet default
+ * (extraLarge top corners, square bottom). Pass as the sheet's modifier, or
+ * before clip/background on a hand-rolled sheet panel. No-op in dark.
+ */
+fun Modifier.sheetElevation(
+  shape: Shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+): Modifier = composed {
+  val colors = IronSetThemeTokens.colors
+  if (!colors.isDark) {
+    this.shadow(
+      elevation = 24.dp,
+      shape = shape,
+      ambientColor = colors.sheetShadowAmbient,
+      spotColor = colors.sheetShadowSpot,
+    )
+  } else {
+    this
+  }
 }

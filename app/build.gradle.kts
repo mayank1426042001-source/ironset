@@ -25,8 +25,8 @@ android {
     applicationId = "com.ironset.app"
     minSdk = 26
     targetSdk = 37
-    versionCode = 18
-    versionName = "1.6.4"
+    versionCode = 19
+    versionName = "1.7.0"
     buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrlProp\"")
     buildConfigField("String", "SUPABASE_ANON_KEY", "\"$supabaseAnonKeyProp\"")
   }

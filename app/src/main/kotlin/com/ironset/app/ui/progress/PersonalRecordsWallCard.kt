@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -35,6 +34,7 @@ import com.ironset.app.domain.util.PersonalRecordSummary
 import com.ironset.app.domain.util.WorkoutLogic
 import com.ironset.app.ui.components.EmptyState
 import com.ironset.app.ui.components.IronIcons
+import com.ironset.app.ui.components.cardElevation
 import com.ironset.app.ui.theme.IronSetTextStyles
 import com.ironset.app.ui.theme.IronSetThemeTokens
 
@@ -54,6 +54,7 @@ fun PersonalRecordsWallCard(
   Column(
     modifier = modifier
       .fillMaxWidth()
+      .cardElevation(shape = RoundedCornerShape(18.dp))
       .clip(RoundedCornerShape(18.dp))
       .background(colors.surfaceCard)
       .border(1.dp, colors.borderSubtle, RoundedCornerShape(18.dp))

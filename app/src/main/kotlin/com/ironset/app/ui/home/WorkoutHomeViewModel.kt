@@ -32,6 +32,7 @@ import com.ironset.app.domain.model.RestTimerState
 import com.ironset.app.domain.model.WeightUnit
 import com.ironset.app.domain.util.CalendarDateScope
 import com.ironset.app.domain.util.PersonalRecordLogic
+import com.ironset.app.domain.util.PrCelebrationEvent
 import com.ironset.app.domain.util.ResolvedDatePlan
 import com.ironset.app.domain.util.RollingScheduleResolver
 import com.ironset.app.domain.util.RollingScheduleState
@@ -263,6 +264,8 @@ class WorkoutHomeViewModel(
   private val expandedExerciseIds = MutableStateFlow<Set<Long>>(emptySet())
   private val statusMessage = MutableStateFlow<String?>(null)
   private val _completedSummary = MutableStateFlow<CompletedSessionSummary?>(null)
+  private val _prCelebration = MutableStateFlow<PrCelebrationEvent?>(null)
+  private var prCelebrationCounter = 0L
 
   init {
     onForegroundResume()
@@ -271,6 +274,15 @@ class WorkoutHomeViewModel(
   val restTimerState: StateFlow<RestTimerState> = restTimerController.state
   val liveSessionState: StateFlow<LiveWorkoutSessionState> = workoutSessionController.state
   val completedSessionSummary: StateFlow<CompletedSessionSummary?> = _completedSummary
+
+  /** Latest per-set PR awaiting its celebration overlay; latest wins, never queued. */
+  val prCelebration: StateFlow<PrCelebrationEvent?> = _prCelebration
+
+  /** Clears the celebration only if [id] is still the current one. */
+  fun dismissPrCelebration(id: Long) {
+    if (_prCelebration.value?.id == id) _prCelebration.value = null
+  }
+
   val profileDetails: StateFlow<UserProfileDetails> = sessionManager.userProfileDetails.stateIn(
     scope = viewModelScope,
     started = SharingStarted.WhileSubscribed(5_000),
@@ -704,8 +716,9 @@ class WorkoutHomeViewModel(
 
       if (detectedPr != null) {
         workoutSessionController.recordPr(detectedPr)
-        val wStr = WorkoutLogic.formatWeightWithUnit(detectedPr.weightKg, state.weightUnit)
-        showMessage("★ New ${detectedPr.kind.label}: $exerciseName ($wStr × ${detectedPr.reps})")
+        // Non-modal celebration overlay replaces the old snackbar; a newer PR
+        // simply overwrites a still-showing one (latest wins, no stacking).
+        _prCelebration.value = PrCelebrationEvent(id = ++prCelebrationCounter, pr = detectedPr)
       }
 
       if (!completed) {

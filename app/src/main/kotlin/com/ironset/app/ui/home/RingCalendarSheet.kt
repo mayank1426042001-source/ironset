@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.ironset.app.ui.components.IronIcons
+import com.ironset.app.ui.components.sheetElevation
 import com.ironset.app.ui.components.spatialGlassPill
 import com.ironset.app.ui.theme.IronSetTextStyles
 import com.ironset.app.ui.theme.IronSetThemeTokens
@@ -214,6 +215,7 @@ fun RingCalendarSheet(
         modifier = Modifier
           .fillMaxWidth()
           .fillMaxHeight()
+          .sheetElevation()
           .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
           .background(colors.sheetSurface)
           .border(
