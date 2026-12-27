@@ -11,6 +11,7 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.SweepGradient
 import android.graphics.Typeface
+import android.text.TextPaint
 import android.text.TextUtils
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -378,14 +379,14 @@ private fun drawSummaryPoster(
     ?: Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
 
   fun paint(color: Int, textSize: Float, typeface: Typeface, letterSpacing: Float = 0f) =
-    Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
       this.color = color
       this.textSize = textSize
       this.typeface = typeface
       this.letterSpacing = letterSpacing
     }
 
-  fun ellipsize(text: String, paint: Paint, maxWidth: Float): String =
+  fun ellipsize(text: String, paint: TextPaint, maxWidth: Float): String =
     TextUtils.ellipsize(text, paint, maxWidth, TextUtils.TruncateAt.END).toString()
 
   // OLED black ground + soft accent glow behind the ring.
