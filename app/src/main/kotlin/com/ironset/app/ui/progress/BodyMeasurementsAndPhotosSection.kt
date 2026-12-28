@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -506,7 +507,7 @@ fun ProgressPhotosTimelineCard(
                 Text(
                   text = WorkoutLogic.formatWeightWithUnit(w, weightUnit),
                   style = IronSetTextStyles.TabularSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
-                  color = colors.accent,
+                  color = Color(0xFFFF6B95),
                 )
               }
             }
@@ -536,8 +537,8 @@ private fun BeforeAfterCompareSheet(
   val context = LocalContext.current
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
   val chronological = remember(photos) { photos.sortedBy { it.dateIso } }
-  var beforeIdx by remember(chronological) { mutableStateOf(0) }
-  var afterIdx by remember(chronological) { mutableStateOf(chronological.lastIndex) }
+  var beforeIdx by remember(chronological) { mutableIntStateOf(0) }
+  var afterIdx by remember(chronological) { mutableIntStateOf(chronological.lastIndex) }
 
   val before = chronological[beforeIdx.coerceIn(0, chronological.lastIndex)]
   val after = chronological[afterIdx.coerceIn(0, chronological.lastIndex)]
@@ -651,7 +652,7 @@ private fun ComparePhotoColumn(
       ) {
         Text("${photo.dateIso} · ${photo.poseTag}", style = IronSetTextStyles.TabularSmall.copy(fontSize = 10.sp), color = colors.onScrim)
         photo.weightKg?.let { w ->
-          Text(WorkoutLogic.formatWeightWithUnit(w, weightUnit), style = IronSetTextStyles.TabularSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold), color = colors.accent)
+          Text(WorkoutLogic.formatWeightWithUnit(w, weightUnit), style = IronSetTextStyles.TabularSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold), color = Color(0xFFFF6B95))
         }
       }
     }

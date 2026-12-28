@@ -2,4 +2,10 @@
 <resources>
     <string name="app_name">IronSet</string>
     <string name="widget_today_description">Today\'s workout split, set progress and completion state at a glance</string>
+    <string name="widget_default_badge">● Today</string>
+    <string name="widget_brand_mark">IRONSET</string>
+    <string name="widget_default_day">Thursday</string>
+    <string name="widget_default_split">Push B · Shoulders, Chest &amp; Triceps</string>
+    <string name="widget_default_status">0 of 6 exercises done</string>
+    <string name="widget_open_cta">Train ›</string>
 </resources>

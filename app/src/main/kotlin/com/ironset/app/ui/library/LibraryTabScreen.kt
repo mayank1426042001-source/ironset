@@ -103,8 +103,8 @@ fun LibraryTabScreen(
           .padding(bottom = 84.dp),
       )
     },
-  ) { _ ->
-    SpatialAmbientBackdrop(modifier = Modifier.fillMaxSize()) {
+  ) { innerPadding ->
+    SpatialAmbientBackdrop(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
       Column(
         modifier = Modifier
           .fillMaxSize()

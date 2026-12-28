@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.RectF
@@ -477,10 +476,9 @@ private fun drawSummaryPoster(
       ringCenterX, ringCenterY,
       intArrayOf(accentBright, accentWarm, accent, accent, accentBright),
       floatArrayOf(0f, 0.22f, 0.48f, 0.75f, 1f),
-    ).apply {
-      // SweepGradient starts at 3 o'clock; rotate so stop 0.75 (accent) sits at the top.
-      setLocalMatrix(Matrix().apply { setRotate(-90f, ringCenterX, ringCenterY) })
-    }
+    )
+    // SweepGradient starts at 3 o'clock (0°), so stop 0.75 (accent) naturally sits at 12 o'clock (-90°),
+    // matching ActivityRingCanvas in RingCalendarSheet.kt.
     canvas.drawArc(
       ringRect, -90f, sweep, false,
       Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -532,14 +530,17 @@ private fun drawSummaryPoster(
     "SETS" to "${summary.workingSetsCompleted}",
   )
   val statLabelPaint = paint(faint, 25f, geistSemiBold, letterSpacing = 0.2f)
+  val colWidth = (right - left) / stats.size.toFloat()
+  val maxStatTextWidth = colWidth - 20f
   stats.forEachIndexed { index, (label, value) ->
-    val x = left + index * 312f
+    val x = left + index * colWidth
     canvas.drawText(label, x, 856f + shift, statLabelPaint)
     val valuePaint = paint(if (index == 1) accent else white, 54f, monoBold)
-    while (valuePaint.measureText(value) > 292f && valuePaint.textSize > 34f) {
+    while (valuePaint.measureText(value) > maxStatTextWidth && valuePaint.textSize > 28f) {
       valuePaint.textSize -= 4f
     }
-    canvas.drawText(value, x, 922f + shift, valuePaint)
+    val fitted = ellipsize(value, valuePaint, maxStatTextWidth)
+    canvas.drawText(fitted, x, 922f + shift, valuePaint)
   }
 
   // PRs in success green (section omitted entirely when there are none)

@@ -19,27 +19,29 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/widget_pill_bg"
-            android:fontFamily="@font/geist_semibold"
+            android:fontFamily="sans-serif-medium"
             android:includeFontPadding="false"
             android:paddingStart="10dp"
             android:paddingTop="5dp"
             android:paddingEnd="10dp"
             android:paddingBottom="5dp"
-            android:text="● Today"
+            android:text="@string/widget_default_badge"
             android:textColor="@color/ironset_ink_primary"
-            android:textSize="11sp" />
+            android:textSize="11sp"
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="@font/geist_semibold"
+            android:fontFamily="sans-serif-medium"
             android:gravity="end"
             android:includeFontPadding="false"
             android:letterSpacing="0.14"
-            android:text="IRONSET"
+            android:text="@string/widget_brand_mark"
             android:textColor="@color/ironset_ink_muted"
-            android:textSize="10sp" />
+            android:textSize="11sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <!-- Centerpiece: Day Name & Split Label -->
@@ -55,13 +57,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:fontFamily="@font/space_grotesk_bold"
+            android:fontFamily="sans-serif"
             android:includeFontPadding="false"
             android:letterSpacing="-0.01"
             android:maxLines="1"
-            android:text="Thursday"
+            android:text="@string/widget_default_day"
             android:textColor="@color/ironset_ink_primary"
-            android:textSize="28sp" />
+            android:textSize="28sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/widget_split_label"
@@ -69,10 +72,10 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="5dp"
             android:ellipsize="end"
-            android:fontFamily="@font/geist"
+            android:fontFamily="sans-serif"
             android:includeFontPadding="false"
             android:maxLines="2"
-            android:text="Push B · Shoulders, Chest &amp; Triceps"
+            android:text="@string/widget_default_split"
             android:textColor="@color/ironset_ink_secondary"
             android:textSize="13sp" />
     </LinearLayout>
@@ -100,10 +103,10 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:ellipsize="end"
-            android:fontFamily="@font/geist_medium"
+            android:fontFamily="sans-serif-medium"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:text="0 of 6 exercises done"
+            android:text="@string/widget_default_status"
             android:textColor="@color/ironset_ink_secondary"
             android:textSize="11sp" />
 
@@ -111,10 +114,11 @@
             android:id="@+id/widget_open_cta"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/geist_semibold"
+            android:fontFamily="sans-serif-medium"
             android:includeFontPadding="false"
-            android:text="Train ›"
+            android:text="@string/widget_open_cta"
             android:textColor="@color/ironset_accent"
-            android:textSize="12sp" />
+            android:textSize="12sp"
+            android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

@@ -70,11 +70,12 @@ fun ProfileHubScreen(
   val initial = displayName.firstOrNull()?.uppercaseChar()?.toString() ?: "M"
   val totalWorkouts = progressState.workoutLogs.size
   val streakDays = homeState.currentStreakDays
-  val latestWeightKg = progressState.bodyMeasurements.firstOrNull()?.weightKg
-    ?: progressState.todayHabit?.bodyweightKg
+  val latestWeightKg = progressState.todayHabit?.bodyweightKg
+    ?: progressState.bodyMeasurements.firstOrNull()?.weightKg
+    ?: profileDetails.weightKg
   val weightDisplay = when {
-    latestWeightKg != null -> WorkoutLogic.formatWeightWithUnit(latestWeightKg, homeState.weightUnit)
-    profileDetails.weightDisplay.isNotBlank() -> "${profileDetails.weightDisplay} ${homeState.weightUnit.label}"
+    latestWeightKg != null && latestWeightKg > 0.0 ->
+      WorkoutLogic.formatWeightWithUnit(latestWeightKg, homeState.weightUnit)
     else -> "—"
   }
   val weeklyCompletion = if (homeState.activeTrainingDaysCount > 0) {
@@ -93,8 +94,8 @@ fun ProfileHubScreen(
   Scaffold(
     containerColor = Color.Transparent,
     contentWindowInsets = WindowInsets(0, 0, 0, 0),
-  ) { _ ->
-    SpatialAmbientBackdrop(modifier = Modifier.fillMaxSize()) {
+  ) { innerPadding ->
+    SpatialAmbientBackdrop(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
       LazyColumn(
         modifier = Modifier
           .fillMaxSize()

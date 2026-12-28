@@ -31,6 +31,7 @@ import com.ironset.app.domain.model.AppThemeMode
 import com.ironset.app.domain.model.RestTimerState
 import com.ironset.app.domain.model.WeightUnit
 import com.ironset.app.domain.util.CalendarDateScope
+import com.ironset.app.domain.util.DetectedPr
 import com.ironset.app.domain.util.PersonalRecordLogic
 import com.ironset.app.domain.util.PrCelebrationEvent
 import com.ironset.app.domain.util.ResolvedDatePlan
@@ -266,6 +267,7 @@ class WorkoutHomeViewModel(
   private val _completedSummary = MutableStateFlow<CompletedSessionSummary?>(null)
   private val _prCelebration = MutableStateFlow<PrCelebrationEvent?>(null)
   private var prCelebrationCounter = 0L
+  private val sessionPrsByDate = mutableMapOf<String, List<DetectedPr>>()
 
   init {
     onForegroundResume()
@@ -557,7 +559,11 @@ class WorkoutHomeViewModel(
   }
 
   fun selectDay(index: Int) {
-    selectedDayIndex.value = index.coerceIn(0, 6)
+    val next = index.coerceIn(0, 6)
+    if (selectedDayIndex.value != next) {
+      expandedExerciseIds.value = emptySet()
+    }
+    selectedDayIndex.value = next
   }
 
   /**
@@ -617,6 +623,11 @@ class WorkoutHomeViewModel(
     val state = uiState.value
     val targetDate = state.activeDate
     val targetDateIso = targetDate.toString()
+    if (targetDate.isAfter(state.todayDate)) {
+      val fmt = targetDate.format(DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()))
+      showMessage("Upcoming workout · Checkmarks unlock on $fmt")
+      return
+    }
 
     viewModelScope.launch {
       if (exerciseId < 0L || state.activeDisplayDay?.usesDateSession == true) {
@@ -675,6 +686,11 @@ class WorkoutHomeViewModel(
     val state = uiState.value
     val targetDate = state.activeDate
     val targetDateIso = targetDate.toString()
+    if (targetDate.isAfter(state.todayDate)) {
+      val fmt = targetDate.format(DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()))
+      showMessage("Upcoming workout · Checkmarks unlock on $fmt")
+      return
+    }
 
     viewModelScope.launch {
       // Check for real-time Personal Record before syncing today's log
@@ -693,7 +709,9 @@ class WorkoutHomeViewModel(
       }
 
       val dayFinished: Boolean
+      val liveDayId: Long?
       if (set.id < 0L || state.activeDisplayDay?.usesDateSession == true) {
+        liveDayId = null
         dayFinished = dateSessionRepository.toggleSetCompleted(
           userId = userId,
           date = targetDate,
@@ -707,6 +725,7 @@ class WorkoutHomeViewModel(
           workoutRepository.prepareSlotForDateIfReused(userId, owningDayId, targetDate, progressRepository)
         }
         val dayId = workoutRepository.toggleSetCompleted(set.id, completed, sessionDateIso = targetDateIso)
+        liveDayId = dayId
         if (dayId != null) {
           progressRepository.syncDaySessionLog(userId, dayId, targetDate)
           dateSessionRepository.snapshotLiveDayForDate(userId, dayId, targetDate)
@@ -716,6 +735,10 @@ class WorkoutHomeViewModel(
 
       if (detectedPr != null) {
         workoutSessionController.recordPr(detectedPr)
+        val existing = sessionPrsByDate[targetDateIso].orEmpty().filterNot {
+          it.exerciseName.equals(detectedPr.exerciseName, ignoreCase = true) && it.kind == detectedPr.kind
+        }
+        sessionPrsByDate[targetDateIso] = existing + detectedPr
         // Non-modal celebration overlay replaces the old snackbar; a newer PR
         // simply overwrites a still-showing one (latest wins, no stacking).
         _prCelebration.value = PrCelebrationEvent(id = ++prCelebrationCounter, pr = detectedPr)
@@ -732,8 +755,14 @@ class WorkoutHomeViewModel(
           showMessage("Day complete — saved to history")
         }
       } else if (!set.isWarmup && targetDate == state.todayDate) {
-        // Smart Superset rest-timer handoff: wait until all superset partners finish this round!
-        val dayExercises = uiState.value.activeDisplayDay?.dayWithExercises?.sortedExercises.orEmpty()
+        // Read fresh post-toggle exercises straight from DB so SupersetLogic sees the updated set count!
+        val dayExercises = if (liveDayId != null) {
+          workoutRepository.getExercisesWithSetsForDay(liveDayId)
+        } else {
+          dateSessionRepository.getSession(userId, targetDateIso)
+            ?.let { DateSessionCodec.toDayWithExercises(targetDate, it).sortedExercises }
+            ?: uiState.value.activeDisplayDay?.dayWithExercises?.sortedExercises.orEmpty()
+        }
         val currentEx = dayExercises.firstOrNull { ex -> ex.sets.any { it.id == set.id } }
         val nextPartner = currentEx?.let { SupersetLogic.nextSupersetPartnerForRound(it, dayExercises) }
         if (nextPartner != null) {
@@ -777,11 +806,53 @@ class WorkoutHomeViewModel(
   fun startLiveSession() {
     val state = uiState.value
     val activeDate = state.activeDate
+    if (activeDate != state.todayDate) {
+      showMessage(
+        if (activeDate.isBefore(state.todayDate)) {
+          "Log past sets directly below — live timer is for today's workout"
+        } else {
+          "Upcoming workout — plan exercises now and start on that day"
+        },
+      )
+      return
+    }
     val label = state.activeDisplayDay?.dayWithExercises?.day?.customLabel
       ?.ifBlank { activeDate.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() } }
       ?: "Workout"
     workoutSessionController.start(dateIso = activeDate.toString(), splitLabel = label)
     showMessage("Live session started")
+  }
+
+  fun openSummaryForActiveDate() {
+    val state = uiState.value
+    val targetDate = state.activeDate
+    val targetDateIso = targetDate.toString()
+    val display = state.activeDisplayDay
+    val day = display?.dayWithExercises
+    val log = state.selectedDateWorkoutLog
+    val dayTitle = targetDate.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale.getDefault())
+    val splitLabel = day?.day?.customLabel?.ifBlank { null }
+      ?: log?.splitLabel?.ifBlank { null }
+      ?: dayTitle
+    val exercisesDone = day?.completedExercisesCount?.takeIf { it > 0 } ?: log?.exercisesCompleted ?: 0
+    val totalEx = day?.exercises?.size?.takeIf { it > 0 } ?: exercisesDone
+    val setsDone = day?.totalSetsCompleted?.takeIf { it > 0 } ?: log?.workingSetsCompleted ?: 0
+    val totalVol = day?.totalVolumeKg?.takeIf { it > 0.0 } ?: log?.totalVolumeKg ?: 0.0
+    val durationSec = log?.durationSeconds ?: 0
+    val prs = sessionPrsByDate[targetDateIso].orEmpty()
+
+    _completedSummary.value = CompletedSessionSummary(
+      dateIso = targetDateIso,
+      dayTitle = dayTitle,
+      splitLabel = splitLabel,
+      durationSeconds = durationSec,
+      exercisesCompleted = exercisesDone,
+      totalExercises = totalEx,
+      workingSetsCompleted = setsDone,
+      totalVolumeKg = totalVol,
+      streakDays = state.currentStreakDays,
+      prsHit = prs,
+    )
   }
 
   fun togglePauseLiveSession() {
@@ -790,24 +861,38 @@ class WorkoutHomeViewModel(
 
   fun finishLiveSession() {
     val state = uiState.value
-    val activeDate = state.activeDate
-    val display = state.activeDisplayDay
     val finished = workoutSessionController.finish()
     skipRestTimer()
 
-    val day = display?.dayWithExercises
-    val splitLabel = day?.day?.customLabel?.ifBlank { finished.splitLabel }.orEmpty().ifBlank { "Workout" }
-    val dayTitle = activeDate.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale.getDefault())
-    val exercisesDone = day?.completedExercisesCount ?: 0
-    val totalEx = day?.exercises?.size ?: 0
-    val setsDone = day?.totalSetsCompleted ?: 0
-    val totalVol = day?.totalVolumeKg ?: 0.0
+    val sessionDate = finished.dateIso
+      .takeIf { it.isNotBlank() }
+      ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+      ?: state.activeDate
+    val sessionDateIso = sessionDate.toString()
+    val dayTitle = sessionDate.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale.getDefault())
 
     viewModelScope.launch {
+      // Resolve the exercises belonging to the date the session was STARTED on
+      // (even if the user peeked at another day on the 7-day strip before tapping Finish).
+      val resolvedDay = if (WeeklyCycleLogic.weekStartDate(sessionDate) == state.displayedWeekStart) {
+        state.resolveDisplayDayForDate(sessionDate)?.dayWithExercises
+      } else {
+        dateSessionRepository.getSession(userId, sessionDateIso)
+          ?.let { DateSessionCodec.toDayWithExercises(sessionDate, it) }
+          ?: state.resolveDisplayDayForDate(sessionDate)?.dayWithExercises
+      }
+      val splitLabel = resolvedDay?.day?.customLabel?.ifBlank { finished.splitLabel }
+        .orEmpty()
+        .ifBlank { finished.splitLabel.ifBlank { "Workout" } }
+      val exercisesDone = resolvedDay?.completedExercisesCount ?: 0
+      val totalEx = resolvedDay?.exercises?.size ?: 0
+      val setsDone = resolvedDay?.totalSetsCompleted ?: 0
+      val totalVol = resolvedDay?.totalVolumeKg ?: 0.0
+
       if (setsDone > 0 || exercisesDone > 0 || finished.elapsedSeconds >= 30) {
         progressRepository.recordSessionCompletionMeta(
           userId = userId,
-          date = activeDate,
+          date = sessionDate,
           splitLabel = splitLabel,
           exercisesCompleted = exercisesDone,
           workingSetsCompleted = setsDone,
@@ -817,10 +902,19 @@ class WorkoutHomeViewModel(
         )
         scheduleCloudPush()
       }
-      val updatedDates = state.loggedDatesIso + activeDate.toString()
+      val updatedDates = if (setsDone > 0 || exercisesDone > 0 || finished.elapsedSeconds >= 30) {
+        state.loggedDatesIso + sessionDateIso
+      } else {
+        state.loggedDatesIso
+      }
       val streak = WorkoutLogic.computeCurrentStreakDays(updatedDates, state.todayDate)
+      val mergedPrs = (sessionPrsByDate[sessionDateIso].orEmpty() + finished.sessionPrs)
+        .distinctBy { "${it.exerciseName.lowercase()}:${it.kind}" }
+      if (mergedPrs.isNotEmpty()) {
+        sessionPrsByDate[sessionDateIso] = mergedPrs
+      }
       _completedSummary.value = CompletedSessionSummary(
-        dateIso = activeDate.toString(),
+        dateIso = sessionDateIso,
         dayTitle = dayTitle,
         splitLabel = splitLabel,
         durationSeconds = finished.elapsedSeconds,
@@ -829,7 +923,7 @@ class WorkoutHomeViewModel(
         workingSetsCompleted = setsDone,
         totalVolumeKg = totalVol,
         streakDays = streak,
-        prsHit = finished.sessionPrs,
+        prsHit = mergedPrs,
       )
       refreshWidget()
     }
@@ -1004,6 +1098,14 @@ class WorkoutHomeViewModel(
         altVideoUrl = item.altVideoUrl,
         targetRir = item.targetRir,
       )
+      if (state.activeDatePlan.isSkippedRest) {
+        val updatedSchedule = RollingScheduleResolver.makeRestDayWorkout(
+          date = targetDate,
+          restSlotIndices = state.baseRestSlotIndices,
+          state = state.rollingSchedule,
+        )
+        sessionManager.setRollingSchedule(updatedSchedule)
+      }
       val newId = if (dayId < 0L || state.activeDisplayDay?.usesDateSession == true) {
         dateSessionRepository.saveExercise(userId, targetDate, entity, null, state.rollingSchedule)
       } else {
@@ -1335,6 +1437,11 @@ class WorkoutHomeViewModel(
         authRepository.updateDisplayName(userId, displayName)
       }
       sessionManager.saveUserProfileDetails(details)
+      val weightKg = details.weightKg
+      if (weightKg != null && weightKg > 0.0) {
+        progressRepository.updateBodyweight(userId, weightKg, LocalDate.now().toString())
+        scheduleCloudPush()
+      }
       showMessage("Profile saved")
     }
   }

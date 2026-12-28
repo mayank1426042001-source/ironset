@@ -2,6 +2,7 @@ package com.ironset.app.system
 
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import com.ironset.app.data.preferences.SessionManager
 import com.ironset.app.domain.model.RestTimerState
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlin.math.ceil
 
 /**
  * Process-wide rest timer controller that keeps the in-app floating dock
@@ -30,10 +32,19 @@ class RestTimerController(
   val state: StateFlow<RestTimerState> = _state.asStateFlow()
 
   private var timerJob: Job? = null
+  private var endElapsedRealtimeMs: Long = 0L
+
+  private fun monotonicNowMs(): Long =
+    try {
+      SystemClock.elapsedRealtime()
+    } catch (_: Throwable) {
+      System.currentTimeMillis()
+    }
 
   fun start(exerciseName: String, seconds: Int) {
     if (seconds <= 0) return
     timerJob?.cancel()
+    endElapsedRealtimeMs = monotonicNowMs() + seconds * 1_000L
     val next = RestTimerState(
       isRunning = true,
       isPaused = false,
@@ -50,7 +61,13 @@ class RestTimerController(
   fun adjust(deltaSeconds: Int) {
     val current = _state.value
     if (!current.isVisible) return
-    val newRemaining = (current.remainingSeconds + deltaSeconds).coerceAtLeast(0)
+    val newRemaining = if (!current.isPaused && current.isRunning) {
+      endElapsedRealtimeMs += deltaSeconds * 1_000L
+      val leftMs = (endElapsedRealtimeMs - monotonicNowMs()).coerceAtLeast(0L)
+      ceil(leftMs / 1_000.0).toInt()
+    } else {
+      (current.remainingSeconds + deltaSeconds).coerceAtLeast(0)
+    }
     if (newRemaining == 0) {
       finishTimer(current.exerciseName)
       return
@@ -67,13 +84,16 @@ class RestTimerController(
     val current = _state.value
     if (!current.isVisible) return
     if (current.isPaused) {
+      endElapsedRealtimeMs = monotonicNowMs() + current.remainingSeconds * 1_000L
       val resumed = current.copy(isPaused = false, isRunning = true)
       _state.value = resumed
       RestTimerNotificationHelper.postOngoingIfPermitted(context, resumed)
       launchTicker()
     } else {
       timerJob?.cancel()
-      val paused = current.copy(isPaused = true, isRunning = false)
+      val leftMs = (endElapsedRealtimeMs - monotonicNowMs()).coerceAtLeast(0L)
+      val frozenRemaining = ceil(leftMs / 1_000.0).toInt().coerceAtLeast(1)
+      val paused = current.copy(isPaused = true, isRunning = false, remainingSeconds = frozenRemaining)
       _state.value = paused
       RestTimerNotificationHelper.postOngoingIfPermitted(context, paused)
     }
@@ -81,6 +101,7 @@ class RestTimerController(
 
   fun skip() {
     timerJob?.cancel()
+    endElapsedRealtimeMs = 0L
     _state.value = RestTimerState(finishedTrigger = _state.value.finishedTrigger)
     stopServiceAndNotification()
   }
@@ -89,14 +110,16 @@ class RestTimerController(
     timerJob?.cancel()
     timerJob = scope.launch {
       while (true) {
-        delay(1_000L)
+        delay(250L)
         val current = _state.value
         if (!current.isRunning || current.isPaused) break
-        val nextSec = current.remainingSeconds - 1
-        if (nextSec <= 0) {
+        val leftMs = endElapsedRealtimeMs - monotonicNowMs()
+        if (leftMs <= 0L) {
           finishTimer(current.exerciseName)
           break
-        } else {
+        }
+        val nextSec = ceil(leftMs / 1_000.0).toInt().coerceAtLeast(1)
+        if (nextSec != current.remainingSeconds) {
           val updated = current.copy(remainingSeconds = nextSec)
           _state.value = updated
           RestTimerNotificationHelper.postOngoingIfPermitted(context, updated)

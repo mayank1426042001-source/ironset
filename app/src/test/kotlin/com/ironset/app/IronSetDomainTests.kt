@@ -36,6 +36,7 @@ import com.ironset.app.domain.util.RollingScheduleState
 import com.ironset.app.domain.util.SetTagType
 import com.ironset.app.domain.util.SupersetLogic
 import com.ironset.app.domain.util.WeeklyCycleLogic
+import com.ironset.app.domain.util.WorkoutDayActionMode
 import com.ironset.app.domain.util.WorkoutLogic
 import com.ironset.app.domain.util.YouTubeUrlParser
 import com.ironset.app.system.ReminderScheduler
@@ -689,5 +690,53 @@ class IronSetDomainTests {
     )
     val encodedV6 = json.encodeToString(v6)
     assertEquals(v6, json.decodeFromString<IronSetBackupPayload>(encodedV6))
+  }
+
+  @Test
+  fun workoutSessionController_usesMonotonicClockAcrossSleepAndPause() {
+    var fakeNowMs = 10_000L
+    val controller = WorkoutSessionController(clockMs = { fakeNowMs })
+    controller.start(dateIso = "2026-12-27", splitLabel = "Push A")
+
+    // Simulate 5 minutes passing while screen is off (Doze) without ticks firing
+    fakeNowMs += 300_000L
+    controller.togglePause()
+    assertEquals(300, controller.state.value.elapsedSeconds)
+
+    // Advance 2 minutes while paused — elapsed time must NOT increase
+    fakeNowMs += 120_000L
+    controller.togglePause() // resume
+    fakeNowMs += 45_000L
+
+    val finished = controller.finish()
+    assertEquals("2026-12-27", finished.dateIso)
+    assertEquals("Push A", finished.splitLabel)
+    assertEquals(345, finished.elapsedSeconds)
+    assertFalse(controller.state.value.isActive)
+  }
+
+  @Test
+  fun resolveDayActionMode_coversAllFourDayStatesAndRest() {
+    val today = LocalDate.of(2026, 12, 28) // Monday
+    val yesterday = today.minusDays(1)
+    val lastWeek = today.minusWeeks(1)
+    val tomorrow = today.plusDays(1)
+    val nextWeek = today.plusWeeks(1)
+
+    // Rest always wins regardless of date
+    assertEquals(WorkoutDayActionMode.REST, WeeklyCycleLogic.resolveDayActionMode(today, today, isEffectiveRest = true, isCompleted = false))
+    assertEquals(WorkoutDayActionMode.REST, WeeklyCycleLogic.resolveDayActionMode(lastWeek, today, isEffectiveRest = true, isCompleted = true))
+
+    // Today: Ready vs Completed
+    assertEquals(WorkoutDayActionMode.TODAY_READY, WeeklyCycleLogic.resolveDayActionMode(today, today, isEffectiveRest = false, isCompleted = false))
+    assertEquals(WorkoutDayActionMode.TODAY_COMPLETED, WeeklyCycleLogic.resolveDayActionMode(today, today, isEffectiveRest = false, isCompleted = true))
+
+    // Past (yesterday & previous week): Completed vs Missed/Log Past
+    assertEquals(WorkoutDayActionMode.PAST_COMPLETED, WeeklyCycleLogic.resolveDayActionMode(yesterday, today, isEffectiveRest = false, isCompleted = true))
+    assertEquals(WorkoutDayActionMode.PAST_LOG_MISSED, WeeklyCycleLogic.resolveDayActionMode(lastWeek, today, isEffectiveRest = false, isCompleted = false))
+
+    // Future (tomorrow & next week): Planned (never startable)
+    assertEquals(WorkoutDayActionMode.FUTURE_PLANNED, WeeklyCycleLogic.resolveDayActionMode(tomorrow, today, isEffectiveRest = false, isCompleted = false))
+    assertEquals(WorkoutDayActionMode.FUTURE_PLANNED, WeeklyCycleLogic.resolveDayActionMode(nextWeek, today, isEffectiveRest = false, isCompleted = false))
   }
 }

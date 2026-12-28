@@ -76,8 +76,8 @@ fun ProgramsScreen(
     containerColor = Color.Transparent,
     contentWindowInsets = WindowInsets(0, 0, 0, 0),
     snackbarHost = { SnackbarHost(hostState = snackbarHostState, modifier = Modifier.navigationBarsPadding()) },
-  ) { _ ->
-    SpatialAmbientBackdrop(modifier = Modifier.fillMaxSize()) {
+  ) { innerPadding ->
+    SpatialAmbientBackdrop(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
       Column(
         modifier = Modifier
           .fillMaxSize()

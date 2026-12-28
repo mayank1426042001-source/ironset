@@ -144,8 +144,8 @@ fun SettingsScreen(
     containerColor = Color.Transparent,
     contentWindowInsets = WindowInsets(0, 0, 0, 0),
     snackbarHost = { SnackbarHost(hostState = snackbarHostState, modifier = Modifier.navigationBarsPadding()) },
-  ) { _ ->
-    SpatialAmbientBackdrop(modifier = Modifier.fillMaxSize()) {
+  ) { innerPadding ->
+    SpatialAmbientBackdrop(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
       Column(
         modifier = Modifier
           .fillMaxSize()
@@ -367,7 +367,7 @@ fun SettingsScreen(
 
               SettingsSwitchRow(
                 title = "Deload Week Mode",
-                subtitle = "Suggests −20% volume on exercises",
+                subtitle = "Half working sets · −15% load",
                 checked = uiState.isDeloadWeek,
                 onCheckedChange = viewModel::setDeloadWeek,
               )

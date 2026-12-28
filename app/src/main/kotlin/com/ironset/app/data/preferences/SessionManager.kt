@@ -2,6 +2,7 @@ package com.ironset.app.data.preferences
 
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -21,6 +22,7 @@ data class UserProfileDetails(
   val avatarPath: String = "",
   val bio: String = "Hypertrophy & strength training",
   val weightDisplay: String = "",
+  val weightKg: Double? = null,
   val heightCm: String = "",
   val birthday: String = "",
   val gender: String = "Male",
@@ -76,6 +78,7 @@ class SessionManager(private val context: Context) {
     val PROFILE_AVATAR_PATH = stringPreferencesKey("profile_avatar_path")
     val PROFILE_BIO = stringPreferencesKey("profile_bio")
     val PROFILE_WEIGHT = stringPreferencesKey("profile_weight")
+    val PROFILE_WEIGHT_KG = doublePreferencesKey("profile_weight_kg")
     val PROFILE_HEIGHT_CM = stringPreferencesKey("profile_height_cm")
     val PROFILE_BIRTHDAY = stringPreferencesKey("profile_birthday")
     val PROFILE_GENDER = stringPreferencesKey("profile_gender")
@@ -288,10 +291,13 @@ class SessionManager(private val context: Context) {
   }
 
   val userProfileDetails: Flow<UserProfileDetails> = context.ironSetDataStore.data.map { prefs ->
+    val legacyWeightStr = prefs[Keys.PROFILE_WEIGHT].orEmpty()
+    val storedWeightKg = prefs[Keys.PROFILE_WEIGHT_KG] ?: legacyWeightStr.toDoubleOrNull()?.takeIf { it > 0.0 }
     UserProfileDetails(
       avatarPath = prefs[Keys.PROFILE_AVATAR_PATH].orEmpty(),
       bio = prefs[Keys.PROFILE_BIO].orEmpty().ifBlank { "Hypertrophy & strength training" },
-      weightDisplay = prefs[Keys.PROFILE_WEIGHT].orEmpty(),
+      weightDisplay = legacyWeightStr,
+      weightKg = storedWeightKg,
       heightCm = prefs[Keys.PROFILE_HEIGHT_CM].orEmpty(),
       birthday = prefs[Keys.PROFILE_BIRTHDAY].orEmpty(),
       gender = prefs[Keys.PROFILE_GENDER].orEmpty().ifBlank { "Male" },
@@ -304,6 +310,12 @@ class SessionManager(private val context: Context) {
       prefs[Keys.PROFILE_AVATAR_PATH] = details.avatarPath
       prefs[Keys.PROFILE_BIO] = details.bio.trim()
       prefs[Keys.PROFILE_WEIGHT] = details.weightDisplay.trim()
+      val kg = details.weightKg
+      if (kg != null && kg > 0.0) {
+        prefs[Keys.PROFILE_WEIGHT_KG] = kg
+      } else {
+        prefs.remove(Keys.PROFILE_WEIGHT_KG)
+      }
       prefs[Keys.PROFILE_HEIGHT_CM] = details.heightCm.trim()
       prefs[Keys.PROFILE_BIRTHDAY] = details.birthday.trim()
       prefs[Keys.PROFILE_GENDER] = details.gender.ifBlank { "Male" }

@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import com.ironset.app.IronSetApplication
 import com.ironset.app.MainActivity
 import com.ironset.app.R
 import com.ironset.app.data.local.IronSetDatabase
@@ -29,7 +30,8 @@ class ReminderReceiver : BroadcastReceiver() {
     CoroutineScope(Dispatchers.IO).launch {
       try {
         val appContext = context.applicationContext
-        val sessionManager = SessionManager(appContext)
+        val ironApp = appContext as? IronSetApplication
+        val sessionManager = ironApp?.sessionManager ?: SessionManager(appContext)
 
         if (action == Intent.ACTION_BOOT_COMPLETED) {
           val wOn = sessionManager.workoutReminderEnabled.first()
@@ -50,8 +52,8 @@ class ReminderReceiver : BroadcastReceiver() {
           ReminderScheduler.ACTION_WORKOUT_REMINDER -> {
             val today = LocalDate.now()
             val todayIso = today.toString()
-            val workoutRepo = WorkoutRepository(db.workoutDao(), db.dateSessionDao())
-            val progressRepo = ProgressRepository(db, db.progressDao(), db.workoutDao())
+            val workoutRepo = ironApp?.workoutRepository ?: WorkoutRepository(db.workoutDao(), db.dateSessionDao())
+            val progressRepo = ironApp?.progressRepository ?: ProgressRepository(db, db.progressDao(), db.workoutDao())
             runCatching {
               workoutRepo.ensureCurrentWeekFresh(userId, sessionManager, progressRepo, today)
             }
@@ -89,7 +91,8 @@ class ReminderReceiver : BroadcastReceiver() {
               .setContentIntent(pi)
               .setAutoCancel(true)
               .build()
-            NotificationManagerCompat.from(appContext).notify(
+            RestTimerNotificationHelper.notifyIfPermitted(
+              appContext,
               RestTimerNotificationHelper.NOTIFICATION_ID_WORKOUT_REMINDER,
               notif,
             )
@@ -122,7 +125,8 @@ class ReminderReceiver : BroadcastReceiver() {
               .setContentIntent(pi)
               .setAutoCancel(true)
               .build()
-            NotificationManagerCompat.from(appContext).notify(
+            RestTimerNotificationHelper.notifyIfPermitted(
+              appContext,
               RestTimerNotificationHelper.NOTIFICATION_ID_FUEL_REMINDER,
               notif,
             )

@@ -1,5 +1,6 @@
 package com.ironset.app.system
 
+import android.os.SystemClock
 import com.ironset.app.domain.util.DetectedPr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,16 +38,38 @@ data class CompletedSessionSummary(
 /**
  * Isolated live workout session controller (1-second elapsed ticks ONLY recompose
  * the slim live session banner, never the Exercise LazyColumn).
+ * Uses monotonic elapsedRealtime deltas so the clock stays accurate across Doze/sleep.
  */
-class WorkoutSessionController {
+class WorkoutSessionController(
+  private val clockMs: () -> Long = {
+    try {
+      SystemClock.elapsedRealtime()
+    } catch (_: Throwable) {
+      System.currentTimeMillis()
+    }
+  },
+) {
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
   private var tickJob: Job? = null
+  private var accumulatedMs: Long = 0L
+  private var resumedAtMs: Long = 0L
 
   private val _state = MutableStateFlow(LiveWorkoutSessionState())
   val state: StateFlow<LiveWorkoutSessionState> = _state.asStateFlow()
 
+  private fun currentElapsedSeconds(paused: Boolean): Int {
+    val totalMs = if (paused) {
+      accumulatedMs
+    } else {
+      accumulatedMs + (clockMs() - resumedAtMs).coerceAtLeast(0L)
+    }
+    return (totalMs / 1_000L).toInt().coerceAtLeast(0)
+  }
+
   fun start(dateIso: String, splitLabel: String) {
     tickJob?.cancel()
+    accumulatedMs = 0L
+    resumedAtMs = clockMs()
     _state.value = LiveWorkoutSessionState(
       isActive = true,
       isPaused = false,
@@ -62,10 +85,13 @@ class WorkoutSessionController {
     val cur = _state.value
     if (!cur.isActive) return
     val nextPaused = !cur.isPaused
-    _state.update { it.copy(isPaused = nextPaused) }
     if (nextPaused) {
+      accumulatedMs += (clockMs() - resumedAtMs).coerceAtLeast(0L)
       tickJob?.cancel()
+      _state.update { it.copy(isPaused = true, elapsedSeconds = (accumulatedMs / 1_000L).toInt()) }
     } else {
+      resumedAtMs = clockMs()
+      _state.update { it.copy(isPaused = false) }
       startTicker()
     }
   }
@@ -82,13 +108,22 @@ class WorkoutSessionController {
 
   fun finish(): LiveWorkoutSessionState {
     tickJob?.cancel()
-    val snapshot = _state.value
+    val cur = _state.value
+    val snapshot = if (cur.isActive) {
+      cur.copy(elapsedSeconds = currentElapsedSeconds(cur.isPaused))
+    } else {
+      cur
+    }
+    accumulatedMs = 0L
+    resumedAtMs = 0L
     _state.value = LiveWorkoutSessionState()
     return snapshot
   }
 
   fun cancel() {
     tickJob?.cancel()
+    accumulatedMs = 0L
+    resumedAtMs = 0L
     _state.value = LiveWorkoutSessionState()
   }
 
@@ -96,9 +131,11 @@ class WorkoutSessionController {
     tickJob?.cancel()
     tickJob = scope.launch {
       while (true) {
-        delay(1_000L)
+        delay(500L)
         _state.update { cur ->
-          if (cur.isActive && !cur.isPaused) cur.copy(elapsedSeconds = cur.elapsedSeconds + 1) else cur
+          if (!cur.isActive || cur.isPaused) return@update cur
+          val sec = currentElapsedSeconds(paused = false)
+          if (sec != cur.elapsedSeconds) cur.copy(elapsedSeconds = sec) else cur
         }
       }
     }

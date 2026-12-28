@@ -29,6 +29,10 @@ class WorkoutRepository(
     workoutDao.getExerciseWithSets(exerciseId)
   }
 
+  suspend fun getExercisesWithSetsForDay(dayId: Long): List<ExerciseWithSets> = withContext(Dispatchers.IO) {
+    workoutDao.getExercisesWithSetsForDay(dayId)
+  }
+
   suspend fun saveExercise(
     exercise: ExerciseEntity,
     defaultWeightKg: Double? = null,

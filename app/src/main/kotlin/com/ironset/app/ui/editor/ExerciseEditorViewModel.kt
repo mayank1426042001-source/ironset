@@ -48,6 +48,7 @@ data class ExerciseEditorUiState(
   val altName: String = "",
   val altVideoUrl: String = "",
   val notes: String = "",
+  val supersetGroupId: String? = null,
   val errorMessage: String? = null,
 ) {
   val youtubeThumbnailUrl: String? get() = YouTubeUrlParser.thumbnailUrl(videoUrl)
@@ -122,6 +123,7 @@ class ExerciseEditorViewModel(
             altName = ex.altName.orEmpty(),
             altVideoUrl = ex.altVideoUrl.orEmpty(),
             notes = ex.notes.orEmpty(),
+            supersetGroupId = ex.supersetGroupId,
           )
         }
       } else {
@@ -224,6 +226,7 @@ class ExerciseEditorViewModel(
         altName = state.altName.trim().ifBlank { null },
         altVideoUrl = normalizedAltVideo,
         targetRir = state.targetRir.coerceIn(0, 3),
+        supersetGroupId = state.supersetGroupId,
       )
       if (targetDateIso != null && (dayId < 0L || entity.id < 0L)) {
         val date = runCatching { LocalDate.parse(targetDateIso) }.getOrNull()

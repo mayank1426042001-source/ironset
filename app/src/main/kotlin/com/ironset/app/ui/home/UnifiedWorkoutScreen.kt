@@ -93,6 +93,8 @@ import com.ironset.app.data.local.entity.ExerciseWithSets
 import com.ironset.app.data.repository.LibraryExercise
 import com.ironset.app.domain.model.RestTimerState
 import com.ironset.app.domain.util.CalendarDateScope
+import com.ironset.app.domain.util.WeeklyCycleLogic
+import com.ironset.app.domain.util.WorkoutDayActionMode
 import com.ironset.app.domain.util.WorkoutLogic
 import com.ironset.app.system.LiveWorkoutSessionState
 import com.ironset.app.system.RestTimerNotificationHelper
@@ -189,6 +191,7 @@ fun UnifiedWorkoutScreen(
     onStartLiveSession = viewModel::startLiveSession,
     onTogglePauseLiveSession = viewModel::togglePauseLiveSession,
     onFinishLiveSession = viewModel::finishLiveSession,
+    onViewSummary = viewModel::openSummaryForActiveDate,
     onAddExercise = onAddExercise,
     onEditExercise = onEditExercise,
     onDeleteExercise = viewModel::deleteExercise,
@@ -263,6 +266,7 @@ private fun UnifiedWorkoutContent(
   onStartLiveSession: () -> Unit,
   onTogglePauseLiveSession: () -> Unit,
   onFinishLiveSession: () -> Unit,
+  onViewSummary: () -> Unit,
   onAddExercise: (dayId: Long, dayLabel: String, dateIso: String) -> Unit,
   onEditExercise: (dayId: Long, dayLabel: String, exerciseId: Long, dateIso: String) -> Unit,
   onDeleteExercise: (exerciseId: Long) -> Unit,
@@ -456,8 +460,22 @@ private fun UnifiedWorkoutContent(
     }
   }
   val isActiveDateCompleted = activeDisplay != null && !isEffectiveRest && uiState.isDateCompletedForDisplay(activeDisplay)
-  // First incomplete lift = the current exercise; its card gets the luminous border
-  val firstIncompleteIndex = if (isEffectiveRest) {
+  val dayActionMode = remember(activeDate, uiState.todayDate, isEffectiveRest, isActiveDateCompleted) {
+    WeeklyCycleLogic.resolveDayActionMode(
+      targetDate = activeDate,
+      today = uiState.todayDate,
+      isEffectiveRest = isEffectiveRest,
+      isCompleted = isActiveDateCompleted,
+    )
+  }
+  val isLiveSessionForThisDate = liveSession.isActive && liveSession.dateIso == activeDateIso
+  val showLiveMorphDock = !isEffectiveRest &&
+    (dayActionMode == WorkoutDayActionMode.TODAY_READY || isLiveSessionForThisDate)
+  val isFutureDate = dayActionMode == WorkoutDayActionMode.FUTURE_PLANNED
+  val isPastDate = dayActionMode == WorkoutDayActionMode.PAST_COMPLETED ||
+    dayActionMode == WorkoutDayActionMode.PAST_LOG_MISSED
+  // First incomplete lift = the current exercise on Today; future planned days don't glow as active
+  val firstIncompleteIndex = if (dayActionMode != WorkoutDayActionMode.TODAY_READY) {
     -1
   } else {
     localExercises.indexOfFirst { !it.exercise.isCompleted }
@@ -484,8 +502,8 @@ private fun UnifiedWorkoutContent(
           .padding(bottom = 84.dp),
       )
     },
-  ) { _ ->
-    SpatialAmbientBackdrop(modifier = Modifier.fillMaxSize()) {
+  ) { innerPadding ->
+    SpatialAmbientBackdrop(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
       // =========================================================================
       // LAYER 1: SINGLE FULL-SCREEN LAZYCOLUMN (Fixed Top Padding -> ZERO JITTER!)
       // =========================================================================
@@ -527,17 +545,32 @@ private fun UnifiedWorkoutContent(
             },
             streakDays = uiState.currentStreakDays,
             exercises = if (isEffectiveRest) emptyList() else localExercises,
-            isEffectiveRest = isEffectiveRest,
+            dayActionMode = dayActionMode,
+            showLiveMorphDock = showLiveMorphDock,
             onHeroSlotMeasured = { offsetY -> heroSlotOffsetInsideItem0Px = offsetY },
             onTrainRestDay = { onMakeRestDayWorkout(activeDate) },
+            onViewSummary = onViewSummary,
+            onScrollToExercises = {
+              scope.launch {
+                listState.animateScrollToItem(index = 1, scrollOffset = 0)
+              }
+            },
           )
         }
 
-        // ITEM 1: INLINE "ACTIVE WORKOUT" HEADING (smoothly shrinks & fades as pinned small tab rises into place)
+        // ITEM 1: INLINE SECTION HEADING (smoothly shrinks & fades only when live morph dock is active)
         item(key = activeHeaderItemKey, contentType = "workout_header") {
           Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val sectionTitle = when (dayActionMode) {
+              WorkoutDayActionMode.REST -> "Recovery Plan"
+              WorkoutDayActionMode.TODAY_READY -> "Active Workout"
+              WorkoutDayActionMode.TODAY_COMPLETED,
+              WorkoutDayActionMode.PAST_COMPLETED -> "Completed Workout"
+              WorkoutDayActionMode.PAST_LOG_MISSED -> "Past Workout"
+              WorkoutDayActionMode.FUTURE_PLANNED -> "Planned Workout"
+            }
             Text(
-              text = if (isEffectiveRest) "Recovery Plan" else "Active Workout",
+              text = sectionTitle,
               style = MaterialTheme.typography.headlineMedium.copy(
                 fontWeight = FontWeight.Bold,
                 fontSize = 24.sp,
@@ -547,7 +580,7 @@ private fun UnifiedWorkoutContent(
               modifier = Modifier
                 .padding(top = 10.dp, bottom = 2.dp)
                 .graphicsLayer {
-                  if (!isEffectiveRest) {
+                  if (showLiveMorphDock) {
                     alpha = 1f - activeTabProgress
                     val s = lerp(1f, 0.72f, activeTabProgress)
                     scaleX = s
@@ -557,7 +590,12 @@ private fun UnifiedWorkoutContent(
                 },
             )
 
-            if (activeScope != CalendarDateScope.CURRENT_WEEK && !isEffectiveRest) {
+            if ((isPastDate || isFutureDate) && !isEffectiveRest) {
+              val bannerText = when {
+                isFutureDate -> "Upcoming ($activeDateShort) · Plan routine now · Checkmarks unlock on this day"
+                activeScope == CalendarDateScope.PAST_WEEK -> "Past week ($activeDateShort) · Log or edit sets independently"
+                else -> "Past day ($activeDateShort) · Backfill or edit sets anytime"
+              }
               Row(
                 modifier = Modifier
                   .fillMaxWidth()
@@ -576,11 +614,7 @@ private fun UnifiedWorkoutContent(
                   modifier = Modifier.size(16.dp),
                 )
                 Text(
-                  text = if (activeScope == CalendarDateScope.PAST_WEEK) {
-                    "Past week ($activeDateShort) · Edits save independently to this date"
-                  } else {
-                    "Upcoming week ($activeDateShort) · Edits save independently to this date"
-                  },
+                  text = bannerText,
                   style = MaterialTheme.typography.bodySmall,
                   color = colors.inkSecondary,
                 )
@@ -755,7 +789,7 @@ private fun UnifiedWorkoutContent(
           day != null -> {
             itemsIndexed(
               items = localExercises,
-              key = { _, item -> item.exercise.id },
+              key = { _, item -> "${activeDateIso}_${item.exercise.id}" },
               contentType = { _, _ -> "exercise_card" },
             ) { index, exerciseItem ->
               val isDragging = draggingExerciseId == exerciseItem.exercise.id
@@ -767,6 +801,7 @@ private fun UnifiedWorkoutContent(
                 isDragging = isDragging,
                 canMoveUp = index > 0,
                 canMoveDown = index < localExercises.lastIndex,
+                sessionKey = activeDateIso,
                 onToggleExpand = { onToggleExpand(exerciseItem.exercise.id) },
                 onToggleExerciseComplete = { done -> onToggleExerciseComplete(exerciseItem.exercise.id, done) },
                 onToggleSetComplete = { set, done ->
@@ -827,6 +862,7 @@ private fun UnifiedWorkoutContent(
                   }
                 },
                 isCurrentExercise = index == firstIncompleteIndex,
+                completionLocked = isFutureDate,
                 modifier = Modifier
                   .animateItem()
                   .zIndex(if (isDragging) 10f else 0f)
@@ -873,8 +909,9 @@ private fun UnifiedWorkoutContent(
 
       // =========================================================================
       // LAYER 2: DOCK BACKDROP SCRIM (Smooth fade-in directly beneath fixed 7-day strip)
+      // Only active for Today's live workout dock (hidden on Rest, Completed, Past & Future days)
       // =========================================================================
-      if (!isEffectiveRest) {
+      if (showLiveMorphDock) {
         val backdropHeightDp = when {
           liveSession.isActive && activeTabProgress > 0.1f -> 114.dp
           liveSession.isActive -> 76.dp
@@ -1004,7 +1041,11 @@ private fun UnifiedWorkoutContent(
                   .background(colors.accent),
               )
               Text(
-                text = "Today",
+                text = if (liveSession.isActive && liveSession.dateIso == uiState.todayDate.toString()) {
+                  WorkoutSessionController.formatElapsed(liveSession.elapsedSeconds)
+                } else {
+                  "Today"
+                },
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                 color = colors.inkPrimary,
               )
@@ -1173,9 +1214,9 @@ private fun UnifiedWorkoutContent(
 
       // =========================================================================
       // LAYER 4: OPTION A — SINGLE CONTINUOUS 1:1 GPU-INTERPOLATED START WORKOUT / TIMER OVERLAY
-      // Moves smoothly 1:1 with your finger from below the circle ring to the top dock and pins permanently!
+      // Only active for Today's live workout (Rest, Completed, Past & Future use static hero CTAs)
       // =========================================================================
-      if (!isEffectiveRest) {
+      if (showLiveMorphDock) {
         OptionAContinuousMorphDock(
           session = liveSession,
           morphProgress = morphProgress,
@@ -1692,12 +1733,17 @@ private fun WorkoutRingHeroSection(
   volumeLabel: String,
   streakDays: Int,
   exercises: List<ExerciseWithSets>,
-  isEffectiveRest: Boolean,
+  dayActionMode: WorkoutDayActionMode,
+  showLiveMorphDock: Boolean,
   onHeroSlotMeasured: (Float) -> Unit,
   onTrainRestDay: () -> Unit,
+  onViewSummary: () -> Unit,
+  onScrollToExercises: () -> Unit,
 ) {
   val colors = IronSetThemeTokens.colors
-  val trainInteractionSource = remember { MutableInteractionSource() }
+  val haptic = LocalHapticFeedback.current
+  val isEffectiveRest = dayActionMode == WorkoutDayActionMode.REST
+  val heroActionInteractionSource = remember { MutableInteractionSource() }
 
   Column(
     modifier = Modifier.fillMaxWidth(),
@@ -1770,29 +1816,8 @@ private fun WorkoutRingHeroSection(
 
       Spacer(modifier = Modifier.height(24.dp))
 
-      // Exact slot where OptionAContinuousMorphDock rests at scroll=0 (or Train Today pill on rest days)
-      if (isEffectiveRest) {
-        Box(
-          modifier = Modifier
-            .fillMaxWidth()
-            .height(54.dp)
-            .pressScale(trainInteractionSource, pressedScale = 0.98f)
-            .spatialGlassPill(shape = CircleShape)
-            .clickable(interactionSource = trainInteractionSource, indication = null) {
-              onTrainRestDay()
-            },
-          contentAlignment = Alignment.Center,
-        ) {
-          Text(
-            text = "Train Today",
-            style = MaterialTheme.typography.titleMedium.copy(
-              fontWeight = FontWeight.Bold,
-              fontSize = 17.sp,
-            ),
-            color = colors.inkPrimary,
-          )
-        }
-      } else {
+      // Exact slot where OptionAContinuousMorphDock rests on Today, or contextual 4-state pill on Completed/Past/Future/Rest
+      if (showLiveMorphDock) {
         Spacer(
           modifier = Modifier
             .fillMaxWidth()
@@ -1801,6 +1826,75 @@ private fun WorkoutRingHeroSection(
               onHeroSlotMeasured(coords.positionInParent().y)
             },
         )
+      } else {
+        val isCompletedAction = dayActionMode == WorkoutDayActionMode.TODAY_COMPLETED ||
+          dayActionMode == WorkoutDayActionMode.PAST_COMPLETED
+        val pillLabel = when (dayActionMode) {
+          WorkoutDayActionMode.REST -> "Train Today"
+          WorkoutDayActionMode.TODAY_COMPLETED -> "Workout Complete · View Summary"
+          WorkoutDayActionMode.PAST_COMPLETED -> "Completed · View Summary"
+          WorkoutDayActionMode.PAST_LOG_MISSED -> "Log Past Workout"
+          WorkoutDayActionMode.FUTURE_PLANNED -> "Upcoming · Plan Routine"
+          WorkoutDayActionMode.TODAY_READY -> "Start Workout"
+        }
+        val pillIcon = when (dayActionMode) {
+          WorkoutDayActionMode.REST -> IronIcons.Dumbbell
+          WorkoutDayActionMode.TODAY_COMPLETED,
+          WorkoutDayActionMode.PAST_COMPLETED -> IronIcons.Check
+          WorkoutDayActionMode.PAST_LOG_MISSED -> IronIcons.Edit
+          WorkoutDayActionMode.FUTURE_PLANNED -> IronIcons.Calendar
+          WorkoutDayActionMode.TODAY_READY -> IronIcons.WorkoutRunner
+        }
+        val iconTint = if (isCompletedAction) colors.success else colors.accent
+
+        Row(
+          modifier = Modifier
+            .fillMaxWidth()
+            .height(54.dp)
+            .pressScale(heroActionInteractionSource, pressedScale = 0.98f)
+            .then(
+              if (isCompletedAction) {
+                Modifier
+                  .clip(CircleShape)
+                  .background(colors.successSoft)
+                  .border(1.dp, colors.success.copy(alpha = 0.45f), CircleShape)
+              } else {
+                Modifier.spatialGlassPill(shape = CircleShape)
+              },
+            )
+            .clickable(interactionSource = heroActionInteractionSource, indication = null) {
+              haptic.tick()
+              when (dayActionMode) {
+                WorkoutDayActionMode.REST -> onTrainRestDay()
+                WorkoutDayActionMode.TODAY_COMPLETED,
+                WorkoutDayActionMode.PAST_COMPLETED -> onViewSummary()
+                WorkoutDayActionMode.PAST_LOG_MISSED,
+                WorkoutDayActionMode.FUTURE_PLANNED,
+                WorkoutDayActionMode.TODAY_READY -> onScrollToExercises()
+              }
+            }
+            .padding(horizontal = 18.dp),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.Center,
+        ) {
+          Icon(
+            imageVector = pillIcon,
+            contentDescription = null,
+            tint = iconTint,
+            modifier = Modifier.size(17.dp),
+          )
+          Spacer(modifier = Modifier.width(8.dp))
+          Text(
+            text = pillLabel,
+            style = MaterialTheme.typography.titleMedium.copy(
+              fontWeight = FontWeight.Bold,
+              fontSize = 16.sp,
+            ),
+            color = if (isCompletedAction) colors.success else colors.inkPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+        }
       }
     }
 

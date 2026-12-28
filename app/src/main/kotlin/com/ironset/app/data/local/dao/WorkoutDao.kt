@@ -168,6 +168,11 @@ interface WorkoutDao {
       insertSets(toInsert)
     }
 
+    val ownerDay = getDayById(exercise.dayId)
+    if (ownerDay != null && ownerDay.isRestDay) {
+      updateDay(ownerDay.copy(isRestDay = false, isCompleted = false, completedAt = null))
+    }
+
     recalculateExerciseAndDayCompletion(savedId, exercise.dayId)
     return savedId
   }

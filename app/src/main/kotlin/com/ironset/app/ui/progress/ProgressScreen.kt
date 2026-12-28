@@ -159,8 +159,8 @@ fun ProgressScreenContent(
   Scaffold(
     containerColor = Color.Transparent,
     contentWindowInsets = WindowInsets(0, 0, 0, 0),
-  ) { _ ->
-    SpatialAmbientBackdrop(modifier = Modifier.fillMaxSize()) {
+  ) { innerPadding ->
+    SpatialAmbientBackdrop(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
     Column(modifier = Modifier.fillMaxSize()) {
       // Liquid-Glass Top Bar
       Row(
@@ -220,13 +220,13 @@ fun ProgressScreenContent(
           }
         }
 
-        // 2. Consistency Calendar Heatmap & Streak
+        // 2. Unified 26-Week Training Consistency Heatmap + Streak & Sessions
         if (showStats) {
-          item(key = "consistency", contentType = "consistency") {
-            ConsistencyCard(
+          item(key = "consistency_heatmap", contentType = "consistency_heatmap") {
+            ConsistencyHeatmapCard(
+              workoutLogs = uiState.workoutLogs,
               streakDays = uiState.currentStreakDays,
-              totalWorkouts = uiState.workoutLogs.size,
-              loggedDatesIso = uiState.loggedDatesIso,
+              today = uiState.todayDate,
             )
           }
         }
@@ -278,13 +278,6 @@ fun ProgressScreenContent(
               weightUnit = uiState.weightUnit,
               onSelectExercise = onSelectExercise,
             )
-          }
-
-          // Long-range (26-week) intensity view, after the strength curve:
-          // the 8-week streak card up top answers "am I on it now", this
-          // answers "how has the half-year actually looked".
-          item(key = "consistency_heatmap", contentType = "consistency_heatmap") {
-            ConsistencyHeatmapCard(workoutLogs = uiState.workoutLogs)
           }
         }
 
@@ -371,6 +364,15 @@ private fun DailyFuelCard(
     habit?.bodyweightKg?.let { WorkoutLogic.formatNumber(WorkoutLogic.kgToDisplay(it, weightUnit)) }.orEmpty()
   }
   var bwInput by remember(habit?.dateIso, weightUnit) { mutableStateOf(bwFormatted) }
+  LaunchedEffect(habit?.dateIso, habit?.bodyweightKg, weightUnit) {
+    val localKg = bwInput.toDoubleOrNull()?.let { WorkoutLogic.displayToKg(it, weightUnit) }
+    val targetKg = habit?.bodyweightKg
+    val differs = (localKg == null) != (targetKg == null) ||
+      (localKg != null && targetKg != null && kotlin.math.abs(localKg - targetKg) > 0.05)
+    if (differs) {
+      bwInput = bwFormatted
+    }
+  }
 
   Column(
     modifier = Modifier
@@ -469,91 +471,6 @@ private fun DailyFuelCard(
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
           modifier = Modifier.fillMaxWidth(),
         )
-      }
-    }
-  }
-}
-
-@Composable
-private fun ConsistencyCard(
-  streakDays: Int,
-  totalWorkouts: Int,
-  loggedDatesIso: Set<String>,
-) {
-  val colors = IronSetThemeTokens.colors
-  val today = remember { LocalDate.now() }
-  // 8-week (56-day) activity grid ending today
-  val dates = remember(today) {
-    (55 downTo 0).map { today.minusDays(it.toLong()) }
-  }
-
-  Column(
-    modifier = Modifier
-      .fillMaxWidth()
-      .cardElevation(shape = RoundedCornerShape(18.dp))
-      .clip(RoundedCornerShape(18.dp))
-      .background(colors.surfaceCard)
-      .border(1.dp, colors.borderSubtle, RoundedCornerShape(18.dp))
-      .padding(16.dp),
-  ) {
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Column {
-        Text("Consistency", style = MaterialTheme.typography.titleMedium, color = colors.inkPrimary)
-        Text("Last 8 weeks", style = MaterialTheme.typography.bodySmall, color = colors.inkMuted)
-      }
-      Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Column(horizontalAlignment = Alignment.End) {
-          Text("$streakDays", style = IronSetTextStyles.TabularTimer, color = colors.accent)
-          Text("streak", style = MaterialTheme.typography.labelSmall, color = colors.inkMuted)
-        }
-        Column(horizontalAlignment = Alignment.End) {
-          Text("$totalWorkouts", style = IronSetTextStyles.TabularTimer, color = colors.inkPrimary)
-          Text("sessions", style = MaterialTheme.typography.labelSmall, color = colors.inkMuted)
-        }
-      }
-    }
-
-    Spacer(modifier = Modifier.height(14.dp))
-
-    // 8 columns x 7 rows GitHub-style monochrome/emerald grid
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-      for (week in 0 until 8) {
-        Column(
-          modifier = Modifier.weight(1f),
-          verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-          for (day in 0 until 7) {
-            val d = dates[week * 7 + day]
-            val isLogged = d.toString() in loggedDatesIso
-            val isToday = d == today
-            Box(
-              modifier = Modifier
-                .fillMaxWidth()
-                .height(18.dp)
-                .clip(RoundedCornerShape(4.dp))
-                .background(
-                  when {
-                    isLogged -> colors.accent
-                    else -> colors.surfaceElevated
-                  },
-                )
-                .then(
-                  if (isToday && !isLogged) {
-                    Modifier.border(1.dp, colors.primary.copy(alpha = 0.7f), RoundedCornerShape(4.dp))
-                  } else {
-                    Modifier
-                  },
-                ),
-            )
-          }
-        }
       }
     }
   }

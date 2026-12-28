@@ -33,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -143,6 +144,7 @@ fun NotionCheckbox(
   onCheckedChange: (Boolean) -> Unit,
   contentDescription: String,
   modifier: Modifier = Modifier,
+  locked: Boolean = false,
 ) {
   val colors = IronSetThemeTokens.colors
   val bgColor by animateColorAsState(
@@ -170,6 +172,7 @@ fun NotionCheckbox(
   Box(
     modifier = modifier
       .size(44.dp)
+      .graphicsLayer { alpha = if (locked) 0.35f else 1f }
       .pressScale(interactionSource, pressedScale = 0.88f)
       .clip(RoundedCornerShape(10.dp))
       .clickable(interactionSource = interactionSource, indication = null) { onCheckedChange(!checked) },
@@ -234,6 +237,8 @@ fun ExerciseCard(
   // First incomplete exercise of the day — gets the luminous border so the
   // current lift is unmistakable while scanning the list mid-workout.
   isCurrentExercise: Boolean = false,
+  completionLocked: Boolean = false,
+  sessionKey: String = "",
   modifier: Modifier = Modifier,
 ) {
   val colors = IronSetThemeTokens.colors
@@ -344,8 +349,9 @@ fun ExerciseCard(
       // Notion Checkbox
       NotionCheckbox(
         checked = exercise.isCompleted,
+        locked = completionLocked,
         onCheckedChange = { done ->
-          if (done) haptic.confirm() else haptic.tick()
+          if (!completionLocked && done) haptic.confirm() else haptic.tick()
           onToggleExerciseComplete(done)
         },
         contentDescription = if (exercise.isCompleted) "Mark ${exercise.name} incomplete" else "Mark ${exercise.name} done",
@@ -779,11 +785,13 @@ fun ExerciseCard(
               badgeText = displayBadge,
               defaultReps = if (set.isWarmup) exercise.repRangeMin else exercise.targetReps,
               weightUnit = weightUnit,
-              isCurrent = set.id == currentSetId,
+              sessionKey = sessionKey,
+              isCurrent = !completionLocked && set.id == currentSetId,
+              completionLocked = completionLocked,
               onToggleWarmup = { onToggleSetWarmup(set.id) },
               onUpdateMetrics = { wKg, reps -> onUpdateSetMetrics(set.id, wKg, reps) },
               onToggleDone = { checked ->
-                if (checked) haptic.confirm() else haptic.tick()
+                if (!completionLocked && checked) haptic.confirm() else haptic.tick()
                 onToggleSetComplete(set, checked)
               },
             )
@@ -874,21 +882,40 @@ private fun SetLogRow(
   badgeText: String,
   defaultReps: Int,
   weightUnit: WeightUnit,
+  sessionKey: String = "",
   isCurrent: Boolean = false,
+  completionLocked: Boolean = false,
   onToggleWarmup: () -> Unit,
   onUpdateMetrics: (weightKg: Double?, reps: Int?) -> Unit,
   onToggleDone: (Boolean) -> Unit,
 ) {
   val colors = IronSetThemeTokens.colors
-  val formattedWeight = remember(set.id, set.weightKg, weightUnit) {
+  val formattedWeight = remember(sessionKey, set.id, set.weightKg, weightUnit) {
     set.weightKg?.let { WorkoutLogic.formatNumber(WorkoutLogic.kgToDisplay(it, weightUnit)) }.orEmpty()
   }
-  val formattedReps = remember(set.id, set.reps) {
+  val formattedReps = remember(sessionKey, set.id, set.reps) {
     set.reps?.toString().orEmpty()
   }
 
-  var weightText by remember(set.id, weightUnit) { mutableStateOf(formattedWeight) }
-  var repsText by remember(set.id) { mutableStateOf(formattedReps) }
+  var weightText by remember(sessionKey, set.id, weightUnit) { mutableStateOf(formattedWeight) }
+  var repsText by remember(sessionKey, set.id) { mutableStateOf(formattedReps) }
+
+  // Keep local text synced if DB state changes externally (e.g. Exercise Editor, cloud sync,
+  // or synthetic index shift after deleting an exercise in a past/future week).
+  LaunchedEffect(sessionKey, set.id, set.weightKg, weightUnit) {
+    val localKg = weightText.toDoubleOrNull()?.let { WorkoutLogic.displayToKg(it, weightUnit) }
+    val targetKg = set.weightKg
+    val differs = (localKg == null) != (targetKg == null) ||
+      (localKg != null && targetKg != null && kotlin.math.abs(localKg - targetKg) > 0.05)
+    if (differs) {
+      weightText = formattedWeight
+    }
+  }
+  LaunchedEffect(sessionKey, set.id, set.reps) {
+    if (repsText.toIntOrNull() != set.reps) {
+      repsText = formattedReps
+    }
+  }
 
   val prevText = when {
     setTag == SetTagType.WARMUP -> "Warm-up"
@@ -1035,6 +1062,7 @@ private fun SetLogRow(
 
     NotionCheckbox(
       checked = set.isCompleted,
+      locked = completionLocked,
       onCheckedChange = onToggleDone,
       contentDescription = if (set.isCompleted) "Set $badgeText completed" else "Complete set $badgeText",
     )

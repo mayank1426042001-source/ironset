@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -377,7 +378,7 @@ private fun FloatingLiquidNavBar(
       // Sliding active pill behind the tab items
       Box(
         modifier = Modifier
-          .offset(x = pillOffset)
+          .offset { IntOffset(pillOffset.roundToPx(), 0) }
           .width(itemWidth)
           .height(52.dp)
           .clip(CircleShape)

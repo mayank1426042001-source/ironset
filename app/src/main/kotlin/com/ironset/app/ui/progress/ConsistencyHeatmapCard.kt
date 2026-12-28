@@ -63,10 +63,11 @@ private data class DayLoad(
 @Composable
 fun ConsistencyHeatmapCard(
   workoutLogs: List<WorkoutLogEntity>,
+  streakDays: Int = 0,
+  today: LocalDate = LocalDate.now(),
   modifier: Modifier = Modifier,
 ) {
   val colors = IronSetThemeTokens.colors
-  val today = remember { LocalDate.now() }
 
   // Aggregate multiple sessions on the same date into one cell.
   val loadByDate = remember(workoutLogs) {
@@ -135,10 +136,14 @@ fun ConsistencyHeatmapCard(
           color = colors.inkMuted,
         )
       }
-      if (workoutLogs.isNotEmpty()) {
+      Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Column(horizontalAlignment = Alignment.End) {
-          Text("$activeDays", style = IronSetTextStyles.TabularTimer, color = colors.accent)
-          Text("active days", style = MaterialTheme.typography.labelSmall, color = colors.inkMuted)
+          Text("$streakDays", style = IronSetTextStyles.TabularTimer, color = colors.accent)
+          Text("streak", style = MaterialTheme.typography.labelSmall, color = colors.inkMuted)
+        }
+        Column(horizontalAlignment = Alignment.End) {
+          Text("${workoutLogs.size}", style = IronSetTextStyles.TabularTimer, color = colors.inkPrimary)
+          Text("sessions", style = MaterialTheme.typography.labelSmall, color = colors.inkMuted)
         }
       }
     }
@@ -266,7 +271,7 @@ fun ConsistencyHeatmapCard(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Text(
-        text = if (activeDays == 0) "No sessions in the last 26 weeks" else "Darker = heavier day",
+        text = if (activeDays == 0) "No sessions in the last 26 weeks" else "$activeDays active days · Darker = heavier",
         style = MaterialTheme.typography.labelSmall,
         color = colors.inkMuted,
       )

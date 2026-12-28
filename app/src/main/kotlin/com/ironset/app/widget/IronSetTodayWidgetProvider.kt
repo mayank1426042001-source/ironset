@@ -6,8 +6,10 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.view.View
 import android.widget.RemoteViews
+import com.ironset.app.IronSetApplication
 import com.ironset.app.MainActivity
 import com.ironset.app.R
 import com.ironset.app.data.local.IronSetDatabase
@@ -64,7 +66,9 @@ class IronSetTodayWidgetProvider : AppWidgetProvider() {
       val todayIso = today.toString()
       val fallbackDayName = today.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
 
-      val sessionManager = SessionManager(context.applicationContext)
+      val appContext = context.applicationContext
+      val ironApp = appContext as? IronSetApplication
+      val sessionManager = ironApp?.sessionManager ?: SessionManager(appContext)
       val userId = runCatching { sessionManager.loggedInUserId.first() }.getOrNull()
       val isDeload = runCatching { sessionManager.isDeloadWeek.first() }.getOrDefault(false)
       val rollingSchedule = runCatching { sessionManager.rollingSchedule.first() }.getOrDefault(RollingScheduleState())
@@ -78,9 +82,9 @@ class IronSetTodayWidgetProvider : AppWidgetProvider() {
       var completed = false
 
       if (userId != null) {
-        val db = IronSetDatabase.getInstance(context.applicationContext)
-        val workoutRepo = WorkoutRepository(db.workoutDao(), db.dateSessionDao())
-        val progressRepo = ProgressRepository(db, db.progressDao(), db.workoutDao())
+        val db = ironApp?.database ?: IronSetDatabase.getInstance(appContext)
+        val workoutRepo = ironApp?.workoutRepository ?: WorkoutRepository(db.workoutDao(), db.dateSessionDao())
+        val progressRepo = ironApp?.progressRepository ?: ProgressRepository(db, db.progressDao(), db.workoutDao())
         runCatching {
           workoutRepo.ensureCurrentWeekFresh(userId, sessionManager, progressRepo, today)
         }
@@ -130,16 +134,12 @@ class IronSetTodayWidgetProvider : AppWidgetProvider() {
       // mirrors so the widget follows the system light/dark setting.
       val showDeloadBadge = isDeload && badgeText.contains("Deload")
       views.setTextViewText(R.id.widget_badge, badgeText)
-      views.setTextColor(
-        R.id.widget_badge,
-        context.getColor(
-          when {
-            completed -> R.color.ironset_success
-            showDeloadBadge -> R.color.ironset_warning
-            else -> R.color.ironset_ink_primary
-          },
-        ),
-      )
+      val badgeColorRes = when {
+        completed -> R.color.ironset_success
+        showDeloadBadge -> R.color.ironset_warning
+        else -> R.color.ironset_ink_primary
+      }
+      setDynamicTextColor(context, views, R.id.widget_badge, badgeColorRes)
       views.setInt(
         R.id.widget_badge,
         "setBackgroundResource",
@@ -154,11 +154,11 @@ class IronSetTodayWidgetProvider : AppWidgetProvider() {
       views.setViewVisibility(R.id.widget_progress, if (showProgress) View.VISIBLE else View.INVISIBLE)
       views.setProgressBar(R.id.widget_progress, 100, progressPct, false)
       views.setTextViewText(R.id.widget_status, statusText)
-      views.setTextColor(
+      setDynamicTextColor(
+        context,
+        views,
         R.id.widget_status,
-        context.getColor(
-          if (completed) R.color.ironset_success else R.color.ironset_ink_secondary,
-        ),
+        if (completed) R.color.ironset_success else R.color.ironset_ink_secondary,
       )
 
       val launchIntent = Intent(context, MainActivity::class.java).apply {
@@ -174,6 +174,19 @@ class IronSetTodayWidgetProvider : AppWidgetProvider() {
       views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
 
       return views
+    }
+
+    private fun setDynamicTextColor(
+      context: Context,
+      views: RemoteViews,
+      viewId: Int,
+      colorResId: Int,
+    ) {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        views.setColorStateList(viewId, "setTextColor", colorResId)
+      } else {
+        views.setTextColor(viewId, context.getColor(colorResId))
+      }
     }
   }
 }

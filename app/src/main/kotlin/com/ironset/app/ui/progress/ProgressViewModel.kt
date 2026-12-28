@@ -37,6 +37,7 @@ data class MuscleVolumeStat(
 )
 
 data class ProgressUiState(
+  val todayDate: LocalDate = LocalDate.now(),
   val todayHabit: DailyHabitEntity? = null,
   val recentBodyweights: List<Pair<String, Double>> = emptyList(),
   val workoutLogs: List<WorkoutLogEntity> = emptyList(),
@@ -111,6 +112,7 @@ class ProgressViewModel(
       .map { it.dateIso to (it.bodyweightKg ?: 0.0) }
 
     ProgressUiState(
+      todayDate = today,
       todayHabit = todayHabit,
       recentBodyweights = bwHistory,
       workoutLogs = workoutLogs,

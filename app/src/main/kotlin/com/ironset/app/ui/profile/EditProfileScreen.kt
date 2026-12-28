@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.ironset.app.data.preferences.UserProfileDetails
+import com.ironset.app.domain.util.WorkoutLogic
 import com.ironset.app.ui.auth.CleanInputField
 import com.ironset.app.ui.components.IronIcons
 import com.ironset.app.ui.components.SpatialAmbientBackdrop
@@ -63,9 +64,14 @@ fun EditProfileScreen(
   val details by viewModel.profileDetails.collectAsStateWithLifecycle()
   val colors = IronSetThemeTokens.colors
 
+  val formattedProfileWeight = remember(details.weightKg, details.weightDisplay, uiState.weightUnit) {
+    details.weightKg?.takeIf { it > 0.0 }?.let {
+      WorkoutLogic.formatNumber(WorkoutLogic.kgToDisplay(it, uiState.weightUnit))
+    } ?: details.weightDisplay
+  }
   var name by remember(uiState.user?.displayName) { mutableStateOf(uiState.user?.displayName.orEmpty()) }
   var bio by remember(details.bio) { mutableStateOf(details.bio) }
-  var weight by remember(details.weightDisplay) { mutableStateOf(details.weightDisplay) }
+  var weight by remember(formattedProfileWeight) { mutableStateOf(formattedProfileWeight) }
   var heightCm by remember(details.heightCm) { mutableStateOf(details.heightCm) }
   var birthday by remember(details.birthday) { mutableStateOf(details.birthday) }
   var gender by remember(details.gender) { mutableStateOf(details.gender) }
@@ -82,8 +88,8 @@ fun EditProfileScreen(
   Scaffold(
     containerColor = Color.Transparent,
     contentWindowInsets = WindowInsets(0, 0, 0, 0),
-  ) { _ ->
-    SpatialAmbientBackdrop(modifier = Modifier.fillMaxSize()) {
+  ) { innerPadding ->
+    SpatialAmbientBackdrop(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
       Column(
         modifier = Modifier
           .fillMaxSize()
@@ -124,11 +130,15 @@ fun EditProfileScreen(
               .clip(CircleShape)
               .background(colors.accent)
               .clickable {
+                val parsedKg = weight.trim().toDoubleOrNull()?.takeIf { it > 0.0 }?.let {
+                  WorkoutLogic.displayToKg(it, uiState.weightUnit)
+                }
                 viewModel.saveUserProfile(
                   displayName = name,
                   details = details.copy(
                     bio = bio,
-                    weightDisplay = weight,
+                    weightDisplay = weight.trim(),
+                    weightKg = parsedKg,
                     heightCm = heightCm,
                     birthday = birthday,
                     gender = gender,

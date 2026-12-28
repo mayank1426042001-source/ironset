@@ -13,6 +13,15 @@ enum class CalendarDateScope {
   FUTURE_WEEK,
 }
 
+enum class WorkoutDayActionMode {
+  REST,
+  TODAY_READY,
+  TODAY_COMPLETED,
+  PAST_LOG_MISSED,
+  PAST_COMPLETED,
+  FUTURE_PLANNED,
+}
+
 /**
  * Pure, deterministic weekly-cycle & calendar-date classification helpers.
  *
@@ -44,6 +53,19 @@ object WeeklyCycleLogic {
       date.isAfter(sunday) -> CalendarDateScope.FUTURE_WEEK
       else -> CalendarDateScope.CURRENT_WEEK
     }
+  }
+
+  fun resolveDayActionMode(
+    targetDate: LocalDate,
+    today: LocalDate,
+    isEffectiveRest: Boolean,
+    isCompleted: Boolean,
+  ): WorkoutDayActionMode = when {
+    isEffectiveRest -> WorkoutDayActionMode.REST
+    targetDate.isAfter(today) -> WorkoutDayActionMode.FUTURE_PLANNED
+    targetDate.isBefore(today) -> if (isCompleted) WorkoutDayActionMode.PAST_COMPLETED else WorkoutDayActionMode.PAST_LOG_MISSED
+    isCompleted -> WorkoutDayActionMode.TODAY_COMPLETED
+    else -> WorkoutDayActionMode.TODAY_READY
   }
 
   /**

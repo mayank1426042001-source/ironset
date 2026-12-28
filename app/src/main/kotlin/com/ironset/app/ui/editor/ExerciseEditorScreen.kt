@@ -172,8 +172,8 @@ fun ExerciseEditorContent(
   Scaffold(
     containerColor = Color.Transparent,
     contentWindowInsets = WindowInsets(0, 0, 0, 0),
-  ) { _ ->
-    SpatialAmbientBackdrop(modifier = Modifier.fillMaxSize()) {
+  ) { innerPadding ->
+    SpatialAmbientBackdrop(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
     Column(
       modifier = Modifier
         .fillMaxSize()
@@ -602,7 +602,7 @@ fun ExerciseEditorContent(
                     Box(
                       modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .background(colors.danger.copy(alpha = 0.8f))
+                        .background(colors.danger)
                         .clickable { onRemoveImage() }
                         .padding(horizontal = 12.dp, vertical = 7.dp),
                     ) {

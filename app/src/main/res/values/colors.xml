@@ -6,7 +6,6 @@
   the dark palette (NoirBlackPalette). Keep hex values in sync with Color.kt.
 -->
 <resources>
-    <color name="ironset_canvas">#FFF3F4F7</color>
     <color name="ironset_surface_card">#FFFFFFFF</color>
     <color name="ironset_border_subtle">#FFD9DCE5</color>
     <color name="ironset_primary_soft">#FFE5E7EF</color>
@@ -14,7 +13,6 @@
     <color name="ironset_ink_secondary">#FF4B4E5C</color>
     <color name="ironset_ink_muted">#FF64687A</color>
     <color name="ironset_accent">#FFDF0E46</color>
-    <color name="ironset_accent_soft">#1EFA114F</color>
     <color name="ironset_accent_warm">#FFFF5E3A</color>
     <color name="ironset_success">#FF1F7A34</color>
     <color name="ironset_success_soft">#1F1F7A34</color>

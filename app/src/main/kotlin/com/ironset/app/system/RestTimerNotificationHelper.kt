@@ -37,7 +37,6 @@ object RestTimerNotificationHelper {
   const val ACTION_TOGGLE_PAUSE = "com.ironset.app.action.REST_TOGGLE_PAUSE"
 
   fun ensureChannels(context: Context) {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
     val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
 
     val ongoing = NotificationChannel(
@@ -138,14 +137,32 @@ object RestTimerNotificationHelper {
       .build()
   }
 
+  fun buildPlaceholderNotification(context: Context): Notification {
+    ensureChannels(context)
+    return NotificationCompat.Builder(context, CHANNEL_REST_ONGOING)
+      .setSmallIcon(R.drawable.ic_stat_ironset)
+      .setContentTitle("IronSet")
+      .setSilent(true)
+      .setPriority(NotificationCompat.PRIORITY_MIN)
+      .build()
+  }
+
+  fun notifyIfPermitted(context: Context, notificationId: Int, notification: Notification) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+      ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+    ) {
+      return
+    }
+    try {
+      NotificationManagerCompat.from(context).notify(notificationId, notification)
+    } catch (_: SecurityException) {
+      // Permission revoked concurrently
+    }
+  }
+
   fun postOngoingIfPermitted(context: Context, state: RestTimerState) {
     if (!hasNotificationPermission(context)) return
-    runCatching {
-      NotificationManagerCompat.from(context).notify(
-        NOTIFICATION_ID_ONGOING,
-        buildOngoingNotification(context, state),
-      )
-    }
+    notifyIfPermitted(context, NOTIFICATION_ID_ONGOING, buildOngoingNotification(context, state))
   }
 
   fun cancelOngoing(context: Context) {
@@ -179,9 +196,7 @@ object RestTimerNotificationHelper {
       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
       .build()
 
-    runCatching {
-      NotificationManagerCompat.from(context).notify(NOTIFICATION_ID_DONE, notification)
-    }
+    notifyIfPermitted(context, NOTIFICATION_ID_DONE, notification)
   }
 
   fun playCompletionChimeAndVibrate(context: Context, playChime: Boolean) {
